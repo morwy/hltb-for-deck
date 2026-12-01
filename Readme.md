@@ -14,14 +14,18 @@ Currently this is an actively maintained fork of [original HLTB for Deck plugin]
 
 ## Features
 
-- On an app page, shows four main stats offered by How Long to Beat
+- Shows HowLongToBeat stats on library game pages and Steam Store game pages in Game Mode
 - Clicking **Details** will take you to their site for the game
 - Results are cached for 12 hours (cache can be cleared from QAM page for HLTB for Deck)
-- Change the bar's appearance from the Quick Access Menu
+- Change the library bar's appearance from the Quick Access Menu
+
+## Steam Store
+
+The HLTB box matches the other Steam Store panels and appears at the bottom left by default. In the Quick Access Menu, use **Store box position** to choose one of six positions, or turn off **Show on store pages** to hide it.
 
 ## Appearance
 
-The following settings are available in the Quick Access Menu:
+These Quick Access Menu settings apply to the library bar.
 
 - **HLTB Style**: The "Clean" styles are intended to work with the CSS Loader Theme "Clean Gameview"
 - **Customize appearance**: Enable custom colors, opacity and text size for the HLTB bar
