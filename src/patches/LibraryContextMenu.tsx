@@ -3,7 +3,7 @@ import {
     afterPatch,
     fakeRenderComponent,
     findInReactTree,
-    findModuleChild,
+    findModule,
     Patch,
     findInTree,
     removeHookStubs,
@@ -106,29 +106,42 @@ const getFunctionSource = (value: unknown): string => {
     }
 };
 
-const findLibraryContextMenu = () => {
-    const component = findModuleChild((module) => {
-        if (!module || typeof module !== 'object') {
-            return;
-        }
-
-        try {
-            const exports = Object.values(module);
-            if (
-                exports.some((value) =>
-                    getFunctionSource(value).includes('().LibraryContextMenu')
-                )
-            ) {
-                return exports.find((value) =>
-                    getFunctionSource(value).includes('navigator:')
-                );
-            }
-        } catch {
-            return;
-        }
-
+const getContextMenuComponent = (module: unknown): unknown => {
+    if (!module || typeof module !== 'object') {
         return;
-    });
+    }
+
+    let exports: unknown[];
+    try {
+        exports = Object.values(module);
+    } catch {
+        // Some Steam modules expose getters that throw when read.
+        return;
+    }
+
+    if (
+        !exports.some((value) =>
+            getFunctionSource(value).includes('().LibraryContextMenu')
+        )
+    ) {
+        return;
+    }
+    return exports.find((value) =>
+        getFunctionSource(value).includes('navigator:')
+    );
+};
+
+const findLibraryContextMenu = () => {
+    let component: unknown;
+    try {
+        findModule((module) => {
+            component = getContextMenuComponent(module);
+            return typeof component === 'function';
+        });
+    } catch (error) {
+        console.warn('HLTB - failed to search for LibraryContextMenu:', error);
+        return null;
+    }
 
     if (typeof component !== 'function') {
         console.warn('HLTB - LibraryContextMenu component not found');
