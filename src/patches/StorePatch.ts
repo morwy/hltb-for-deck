@@ -49,12 +49,10 @@ const STORE_BOX_ID = 'hltb-for-deck-store';
 const DETAILS_BUTTON_BINDING = 'hltbForDeckOpenDetails';
 // Steam can jump to the store front page right after opening the store,
 // so give the tab a moment before reading its URL.
-const CONNECT_DELAY_MS = 1000;
-const RETRY_DELAY_MS = 1000;
+const INITIAL_CONNECT_DELAY_MS = 1000;
+const MAX_RETRY_DELAY_MS = 5000;
 // Settings sliders fire many changes in a row; update the store box once they settle.
 const STORE_BOX_UPDATE_DELAY_MS = 150;
-// Shared by every reconnect in a session, whatever triggered it.
-const MAX_RETRIES = 3;
 // The same app types the library shows stats for.
 const STORE_GAME_TYPES = new Set(['game', 'demo']);
 
@@ -201,7 +199,7 @@ function openHltbGamePage(payload: unknown) {
 class StoreSession {
     private socket: WebSocket | null = null;
     private readonly timers = new Set<ReturnType<typeof setTimeout>>();
-    private retriesLeft = MAX_RETRIES;
+    private retryDelayMs = INITIAL_CONNECT_DELAY_MS;
     private disposed = false;
     private messageId = 0;
     private pageUrl = '';
@@ -220,7 +218,7 @@ class StoreSession {
             subscribeCache(statPreferencesKey, scheduleUpdate),
             subscribeCache(hideDetailsKey, scheduleUpdate)
         );
-        this.schedule(() => this.connect(), CONNECT_DELAY_MS);
+        this.schedule(() => this.connect(), INITIAL_CONNECT_DELAY_MS);
     }
 
     dispose() {
@@ -281,14 +279,11 @@ class StoreSession {
         if (this.disposed) {
             return;
         }
-        if (this.retriesLeft <= 0) {
-            console.debug(
-                `HLTB - store page stats off until next visit: ${reason}`
-            );
-            return;
+        if (this.retryDelayMs === INITIAL_CONNECT_DELAY_MS) {
+            console.debug(`HLTB - waiting for the store tab: ${reason}`);
         }
-        this.retriesLeft--;
-        this.schedule(() => this.connect(), RETRY_DELAY_MS);
+        this.schedule(() => this.connect(), this.retryDelayMs);
+        this.retryDelayMs = Math.min(this.retryDelayMs * 2, MAX_RETRY_DELAY_MS);
     }
 
     private async connect() {
@@ -315,10 +310,17 @@ class StoreSession {
             return;
         }
 
+        let socket: WebSocket;
+        try {
+            socket = new WebSocket(storeTab.webSocketDebuggerUrl);
+        } catch (error) {
+            this.retry(`could not open store tab connection (${error})`);
+            return;
+        }
         this.pageUrl = storeTab.url;
-        const socket = new WebSocket(storeTab.webSocketDebuggerUrl);
         this.socket = socket;
         socket.onopen = () => {
+            this.retryDelayMs = INITIAL_CONNECT_DELAY_MS;
             this.send('Page.enable');
             void this.updateStoreBox();
         };
