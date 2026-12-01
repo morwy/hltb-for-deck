@@ -156,9 +156,8 @@ export const STORE_BAR_CSS = `
     background: #141e2a;
     color: #acb2b8;
     padding: 10px 12px;
-    font: 400 calc(13px * var(--hltb-text-scale, 1)) / 1.4 "Motiva Sans", Arial, sans-serif;
+    font: 400 13px / 1.4 "Motiva Sans", Arial, sans-serif;
     text-align: start;
-    text-shadow: var(--hltb-text-shadow, none);
     overflow-wrap: anywhere;
 }
 
@@ -197,8 +196,8 @@ export const STORE_BAR_CSS = `
 
 .hltb-store .hltb-gametime {
     color: #f1f2f3;
-    font-size: calc(var(--text-size-4, 15px) * var(--hltb-text-scale, 1));
-    line-height: calc(var(--heading-line-height-4, 20px) * var(--hltb-text-scale, 1));
+    font-size: var(--text-size-4, 15px);
+    line-height: var(--heading-line-height-4, 20px);
     font-weight: 700;
 }
 

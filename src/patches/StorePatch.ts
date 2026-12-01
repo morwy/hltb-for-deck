@@ -11,12 +11,6 @@ import { fetchNoCors } from '@decky/api';
 import { findModuleExport, Navigation } from '@decky/ui';
 import { STORE_BAR_CSS } from '../components/GameStats/style';
 import {
-    getAppearanceState,
-    hydrateAppearance,
-    subscribeAppearance,
-    toStyleVars,
-} from '../appearance';
-import {
     getPreference,
     getShowOnStore,
     getStatPreferences,
@@ -52,7 +46,6 @@ const DETAILS_BUTTON_BINDING = 'hltbForDeckOpenDetails';
 // so give the tab a moment before reading its URL.
 const INITIAL_CONNECT_DELAY_MS = 1000;
 const MAX_RETRY_DELAY_MS = 5000;
-// Settings sliders fire many changes in a row; update the store box once they settle.
 const STORE_BOX_UPDATE_DELAY_MS = 150;
 // The same app types the library shows stats for.
 const STORE_GAME_TYPES = new Set(['game', 'demo']);
@@ -143,7 +136,6 @@ async function buildStoreBoxPayload(
         getStatPreferences(),
         getPreference(),
         getStorePosition(),
-        hydrateAppearance(),
     ]);
     const hours = translate('hours');
     const rows: StoreBoxRow[] = [];
@@ -185,7 +177,6 @@ async function buildStoreBoxPayload(
         detailsBinding: DETAILS_BUTTON_BINDING,
         position,
         css: STORE_BAR_CSS,
-        vars: toStyleVars(getAppearanceState()) as Record<string, string>,
         rows,
         viewDetails,
     };
@@ -217,7 +208,6 @@ class StoreSession {
         // bar does. Only while this session exists.
         const scheduleUpdate = () => this.scheduleStoreBoxUpdate();
         this.unsubscribers.push(
-            subscribeAppearance(scheduleUpdate),
             subscribeCache(statPreferencesKey, scheduleUpdate),
             subscribeCache(storePositionKey, scheduleUpdate),
             subscribeCache(hideDetailsKey, scheduleUpdate)

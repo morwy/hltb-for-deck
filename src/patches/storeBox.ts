@@ -15,7 +15,6 @@ export interface StoreBoxPayload {
     detailsBinding: string;
     position: StorePosition;
     css: string;
-    vars: Record<string, string>;
     rows: StoreBoxRow[];
     viewDetails: { label: string; gameId: number } | null;
 }
@@ -61,10 +60,6 @@ export function showStoreBox(payload: StoreBoxPayload) {
     for (var property in positioning) {
         host.style.setProperty(property, positioning[property], 'important');
     }
-    for (var name in payload.vars) {
-        host.style.setProperty(name, payload.vars[name]);
-    }
-
     var root = host.attachShadow({ mode: 'open' });
     var style = document.createElement('style');
     style.textContent = payload.css;
