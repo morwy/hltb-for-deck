@@ -52,10 +52,13 @@ export function showStoreBox(payload: StoreBoxPayload) {
     style.textContent = payload.css;
     root.appendChild(style);
 
-    var wrapper = document.createElement('div');
+    var wrapper = document.createElement('section');
     wrapper.className = 'hltb-store';
-    var info = document.createElement('div');
-    info.className = 'hltb-info';
+    var heading = document.createElement('h2');
+    heading.textContent = 'HowLongToBeat';
+    wrapper.appendChild(heading);
+    var body = document.createElement('div');
+    body.className = 'hltb-store-body';
     var list = document.createElement('ul');
 
     for (var i = 0; i < payload.rows.length; i++) {
@@ -70,15 +73,14 @@ export function showStoreBox(payload: StoreBoxPayload) {
         item.appendChild(label);
         list.appendChild(item);
     }
+    if (list.childElementCount) {
+        body.appendChild(list);
+    }
 
     var details = payload.viewDetails;
     var openHltbGamePage = (window as any)[payload.detailsBinding];
-    // Without the binding the button couldn't do anything, so leave it out.
-    // It goes last in the stats row, like in the library.
     if (details && typeof openHltbGamePage === 'function') {
         var gameId = String(details.gameId);
-        var buttonItem = document.createElement('li');
-        buttonItem.className = 'hltb-details-item';
         var button = document.createElement('button');
         button.type = 'button';
         button.className = 'hltb-details-btn';
@@ -86,12 +88,13 @@ export function showStoreBox(payload: StoreBoxPayload) {
         button.addEventListener('click', function () {
             openHltbGamePage(gameId);
         });
-        buttonItem.appendChild(button);
-        list.appendChild(buttonItem);
+        body.appendChild(button);
     }
 
-    info.appendChild(list);
-    wrapper.appendChild(info);
+    if (!body.childElementCount) {
+        return;
+    }
+    wrapper.appendChild(body);
     root.appendChild(wrapper);
     document.body.appendChild(host);
 }

@@ -40,7 +40,7 @@ ${container} ${playSection} {
     );
 }
 
-export const HLTB_BAR_CSS = `
+const HLTB_BAR_CSS = `
 
 #hltb-for-deck{
     position: relative;
@@ -146,49 +146,80 @@ export const HLTB_BAR_CSS = `
 
 export default <style>{HLTB_BAR_CSS}</style>;
 
-// Extra rules for the store page box. The store page doesn't inherit Steam's
-// UI font or text color.
 export const STORE_BAR_CSS = `
 .hltb-store {
-    font-family: "Motiva Sans", Arial, Helvetica, sans-serif;
-    color: #dcdedf;
-    line-height: normal;
-    text-align: left;
+    background: #141e2a;
+    color: #ccd8e3;
+    padding: 10px 12px;
+    font: 400 calc(13px * var(--hltb-text-scale, 1)) / 1.4 "Motiva Sans", Arial, sans-serif;
+    text-align: start;
+    text-shadow: var(--hltb-text-shadow, none);
+    overflow-wrap: anywhere;
 }
 
-.hltb-store .hltb-info {
-    border-bottom: 0;
+.hltb-store h2 {
+    margin: 0 0 2px;
+    border-bottom: 1px solid #314560;
+    color: #f1f2f3;
+    font: inherit;
+    font-weight: 700;
+    text-transform: uppercase;
 }
 
-.hltb-store .hltb-info ul {
-    flex-wrap: nowrap;
-    justify-content: space-evenly;
-    gap: 16px;
+.hltb-store-body,
+.hltb-store ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
 }
 
-.hltb-store .hltb-info li {
-    flex: 0 0 auto;
-    white-space: nowrap;
+.hltb-store-body {
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 0;
 }
 
-/* Steam's button classes don't exist in the store page, so this copies the
-   look of the library's Details button. */
-.hltb-store .hltb-details-btn {
-    background: rgb(61, 68, 80);
-    color: #ffffff;
+.hltb-store ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 8px 16px;
+    min-width: 0;
+}
+
+.hltb-store p {
+    margin: 0;
+}
+
+.hltb-store .hltb-gametime {
+    color: #f1f2f3;
+    font-size: calc(16px * var(--hltb-text-scale, 1));
+    font-weight: 700;
+}
+
+.hltb-details-btn {
+    max-width: 100%;
+    padding: 6px 12px;
     border: 0;
-    border-radius: 5px;
-    padding: 6px 14px;
+    border-radius: 2px;
+    background: #1a9fff;
+    color: #141e2a;
+    box-shadow: 0 3px 6px #00000052;
+    font: inherit;
+    overflow-wrap: anywhere;
     cursor: pointer;
-    font-family: inherit;
-    font-size: 12px;
-    line-height: normal;
 }
 
-.hltb-store .hltb-details-btn:focus,
-.hltb-store .hltb-details-btn:hover {
-    background: #ffffff;
-    color: #000000;
-    outline: none;
+.hltb-details-btn:hover {
+    background: #00bbff;
+}
+
+.hltb-details-btn:focus-visible,
+.hltb-details-btn.gpfocus {
+    background: white;
+    color: black;
+    border-radius: 0;
+    outline: 2px solid white;
+    outline-offset: 2px;
 }
 `;

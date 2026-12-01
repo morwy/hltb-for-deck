@@ -10,7 +10,7 @@
 
 import { fetchNoCors } from '@decky/api';
 import { findModuleExport, Navigation } from '@decky/ui';
-import { HLTB_BAR_CSS, STORE_BAR_CSS } from '../components/GameStats/style';
+import { STORE_BAR_CSS } from '../components/GameStats/style';
 import {
     getAppearanceState,
     hydrateAppearance,
@@ -181,7 +181,7 @@ async function buildStoreBoxPayload(
     return {
         id: STORE_BOX_ID,
         detailsBinding: DETAILS_BUTTON_BINDING,
-        css: HLTB_BAR_CSS + STORE_BAR_CSS,
+        css: STORE_BAR_CSS,
         vars: toStyleVars(getAppearanceState()) as Record<string, string>,
         rows,
         viewDetails,
