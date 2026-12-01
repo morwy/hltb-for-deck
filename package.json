@@ -1,6 +1,10 @@
 {
     "name": "hltb-for-deck",
     "version": "2.0.12",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/morwy/hltb-for-deck.git"
+    },
     "description": "A plugin to show you game lengths according to How Long To Beat",
     "type": "module",
     "scripts": {
