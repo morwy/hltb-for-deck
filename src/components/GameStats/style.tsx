@@ -147,9 +147,14 @@ const HLTB_BAR_CSS = `
 export default <style>{HLTB_BAR_CSS}</style>;
 
 export const STORE_BAR_CSS = `
+:host {
+    --hltb-store-content-width: min(1280px, 100% - 2 * var(--gpSpace-Gutter, 24px));
+    width: calc((var(--hltb-store-content-width) - 2 * var(--gpSpace-FocusRingAffordance, 10px) - 12px) / 2);
+}
+
 .hltb-store {
     background: #141e2a;
-    color: #ccd8e3;
+    color: #acb2b8;
     padding: 10px 12px;
     font: 400 calc(13px * var(--hltb-text-scale, 1)) / 1.4 "Motiva Sans", Arial, sans-serif;
     text-align: start;
@@ -166,24 +171,23 @@ export const STORE_BAR_CSS = `
     text-transform: uppercase;
 }
 
-.hltb-store-body,
-.hltb-store ul {
+.hltb-store-body {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-}
-
-.hltb-store-body {
     justify-content: space-between;
     gap: 8px;
     padding: 5px 0;
 }
 
 .hltb-store ul {
+    display: grid;
+    flex: 1 1 6em;
+    grid-template-columns: repeat(auto-fit, minmax(min(6em, 100%), 1fr));
     list-style: none;
     margin: 0;
     padding: 0;
-    gap: 8px 16px;
+    gap: 8px;
     min-width: 0;
 }
 
@@ -193,7 +197,8 @@ export const STORE_BAR_CSS = `
 
 .hltb-store .hltb-gametime {
     color: #f1f2f3;
-    font-size: calc(16px * var(--hltb-text-scale, 1));
+    font-size: calc(var(--text-size-4, 15px) * var(--hltb-text-scale, 1));
+    line-height: calc(var(--heading-line-height-4, 20px) * var(--hltb-text-scale, 1));
     font-weight: 700;
 }
 
@@ -203,7 +208,7 @@ export const STORE_BAR_CSS = `
     border: 0;
     border-radius: 2px;
     background: #1a9fff;
-    color: #141e2a;
+    color: #f1f2f3;
     box-shadow: 0 3px 6px #00000052;
     font: inherit;
     overflow-wrap: anywhere;
