@@ -11,6 +11,17 @@ export const hideDetailsKey = 'hltb-hide-details';
 export const statPreferencesKey = 'hltb-stat-preferences';
 export const appearanceKey = 'hltb-appearance';
 export const showOnStoreKey = 'hltb-show-on-store';
+export const storePositionKey = 'hltb-store-position';
+export const storePositions = [
+    'topLeft',
+    'topMiddle',
+    'topRight',
+    'bottomLeft',
+    'bottomMiddle',
+    'bottomRight',
+] as const;
+export type StorePosition = typeof storePositions[number];
+export const defaultStorePosition: StorePosition = 'bottomLeft';
 export const apiBootstrapCacheKey = 'hltb-api-bootstrap';
 
 export interface ApiBootstrapSearchAuth {
@@ -198,6 +209,14 @@ export async function getShowOnStore(): Promise<boolean> {
     return typeof showOnStore === 'boolean' ? showOnStore : true;
 }
 
+export async function getStorePosition(): Promise<StorePosition> {
+    const saved = await getCache<unknown>(storePositionKey);
+    return (
+        storePositions.find((position) => position === saved) ??
+        defaultStorePosition
+    );
+}
+
 export async function getStatPreferences(): Promise<StatPreferences | null> {
     const preferences = await localforage.getItem<StatPreferences>(
         statPreferencesKey
@@ -212,6 +231,7 @@ const PREFERENCE_KEYS = [
     statPreferencesKey,
     appearanceKey,
     showOnStoreKey,
+    storePositionKey,
 ];
 
 export async function clearCache(): Promise<void> {

@@ -2,8 +2,7 @@
 //
 // The store is a separate browser tab, not part of Steam's React UI. This
 // watches Steam's router for the store route, connects to the store tab through
-// the CEF debugger that Decky itself runs on, and shows a store box pinned to
-// the page's body. Nothing depends on the store's own HTML.
+// the CEF debugger that Decky itself runs on, and shows the box over the game page.
 //
 // Everything that keeps running (socket, timers) belongs to one StoreSession,
 // which only exists while the store is open and is disposed on leaving it.
@@ -21,9 +20,11 @@ import {
     getPreference,
     getShowOnStore,
     getStatPreferences,
+    getStorePosition,
     hideDetailsKey,
     showOnStoreKey,
     statPreferencesKey,
+    storePositionKey,
     subscribeCache,
 } from '../hooks/Cache';
 import { fetchSteamAppDetails } from '../hooks/HltbApi';
@@ -138,9 +139,10 @@ async function buildStoreBoxPayload(
         return null;
     }
 
-    const [preferences, hideDetails] = await Promise.all([
+    const [preferences, hideDetails, position] = await Promise.all([
         getStatPreferences(),
         getPreference(),
+        getStorePosition(),
         hydrateAppearance(),
     ]);
     const hours = translate('hours');
@@ -181,6 +183,7 @@ async function buildStoreBoxPayload(
     return {
         id: STORE_BOX_ID,
         detailsBinding: DETAILS_BUTTON_BINDING,
+        position,
         css: STORE_BAR_CSS,
         vars: toStyleVars(getAppearanceState()) as Record<string, string>,
         rows,
@@ -216,6 +219,7 @@ class StoreSession {
         this.unsubscribers.push(
             subscribeAppearance(scheduleUpdate),
             subscribeCache(statPreferencesKey, scheduleUpdate),
+            subscribeCache(storePositionKey, scheduleUpdate),
             subscribeCache(hideDetailsKey, scheduleUpdate)
         );
         this.schedule(() => this.connect(), INITIAL_CONNECT_DELAY_MS);

@@ -3,6 +3,8 @@
 // no imports, no outside variables, no helpers. Data only comes in as JSON and
 // is only written with textContent.
 
+import type { StorePosition } from '../hooks/Cache';
+
 export interface StoreBoxRow {
     value: string;
     label: string;
@@ -11,6 +13,7 @@ export interface StoreBoxRow {
 export interface StoreBoxPayload {
     id: string;
     detailsBinding: string;
+    position: StorePosition;
     css: string;
     vars: Record<string, string>;
     rows: StoreBoxRow[];
@@ -29,17 +32,32 @@ export function showStoreBox(payload: StoreBoxPayload) {
 
     var host = document.createElement('div');
     host.id = payload.id;
+    var container = document.body;
     // Inline !important so the store's own stylesheets can't move the box.
     var positioning: Record<string, string> = {
         position: 'fixed',
-        left: '16px',
-        bottom: '20px',
         'z-index': '999998',
         'max-width': 'calc(100vw - 32px)',
         margin: '0',
         padding: '0',
         display: 'block',
     };
+    if (payload.position.startsWith('top')) {
+        container =
+            document.getElementById('responsive_page_template_content') ??
+            container;
+        positioning.top =
+            'calc(var(--responsive-menu-floating-height, 0px) + max(var(--store-menu-overlap-height, 46px), var(--store-menu-floating-height, 0px)) + 20px)';
+    } else {
+        positioning.bottom = '20px';
+    }
+    if (payload.position.endsWith('Middle')) {
+        positioning.left = '50%';
+        positioning.transform = 'translateX(-50%)';
+    } else {
+        positioning[payload.position.endsWith('Right') ? 'right' : 'left'] =
+            '20px';
+    }
     for (var property in positioning) {
         host.style.setProperty(property, positioning[property], 'important');
     }
@@ -96,7 +114,7 @@ export function showStoreBox(payload: StoreBoxPayload) {
     }
     wrapper.appendChild(body);
     root.appendChild(wrapper);
-    document.body.appendChild(host);
+    container.appendChild(host);
 }
 
 export function removeStoreBox(id: string) {
