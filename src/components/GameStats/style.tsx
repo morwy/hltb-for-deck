@@ -40,9 +40,7 @@ ${container} ${playSection} {
     );
 }
 
-export default (
-    <style>
-        {`
+const HLTB_BAR_CSS = `
 
 #hltb-for-deck{
     position: relative;
@@ -144,6 +142,88 @@ export default (
     gap: 0;
     justify-content: center;
 }
-`}
-    </style>
-);
+`;
+
+export default <style>{HLTB_BAR_CSS}</style>;
+
+export const STORE_BAR_CSS = `
+:host {
+    --hltb-store-content-width: min(1280px, 100% - 2 * var(--gpSpace-Gutter, 24px));
+    width: calc((var(--hltb-store-content-width) - 2 * var(--gpSpace-FocusRingAffordance, 10px) - 12px) / 2);
+}
+
+.hltb-store {
+    background: #141e2a;
+    color: #acb2b8;
+    padding: 10px 12px;
+    font: 400 13px / 1.4 "Motiva Sans", Arial, sans-serif;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.hltb-store h2 {
+    margin: 0 0 2px;
+    border-bottom: 1px solid #314560;
+    color: #f1f2f3;
+    font: inherit;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.hltb-store-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 0;
+}
+
+.hltb-store ul {
+    display: grid;
+    flex: 1 1 6em;
+    grid-template-columns: repeat(auto-fit, minmax(min(6em, 100%), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 8px;
+    min-width: 0;
+}
+
+.hltb-store p {
+    margin: 0;
+}
+
+.hltb-store .hltb-gametime {
+    color: #f1f2f3;
+    font-size: var(--text-size-4, 15px);
+    line-height: var(--heading-line-height-4, 20px);
+    font-weight: 700;
+}
+
+.hltb-details-btn {
+    max-width: 100%;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 2px;
+    background: #1a9fff;
+    color: #f1f2f3;
+    box-shadow: 0 3px 6px #00000052;
+    font: inherit;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.hltb-details-btn:hover {
+    background: #00bbff;
+}
+
+.hltb-details-btn:focus-visible,
+.hltb-details-btn.gpfocus {
+    background: white;
+    color: black;
+    border-radius: 0;
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+`;

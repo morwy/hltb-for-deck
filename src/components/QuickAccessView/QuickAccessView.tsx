@@ -11,8 +11,14 @@ import { useEffect, useState } from 'react';
 import {
     backgroundStyleKey,
     clearCache,
+    defaultStorePosition,
+    getStorePosition,
     hideDetailsKey,
+    showOnStoreKey,
     statPreferencesKey,
+    StorePosition,
+    storePositionKey,
+    storePositions,
     styleKey,
     updateCache,
 } from '../../hooks/Cache';
@@ -22,6 +28,7 @@ import {
     isCleanStyle,
     useBackgroundStyle,
     usePreference,
+    useShowOnStore,
     useStyle,
 } from '../../hooks/useStyle';
 import { useStatPreferences } from '../../hooks/useStatPreferences';
@@ -58,7 +65,27 @@ export const QuickAccessView = () => {
         [persistedHideDetails]
     );
 
+    const persistedShowOnStore = useShowOnStore();
+    const [showOnStore, setShowOnStore] = useState(persistedShowOnStore);
+    useEffect(
+        () => setShowOnStore(persistedShowOnStore),
+        [persistedShowOnStore]
+    );
+
     const preferences = useStatPreferences();
+
+    const [storePosition, setStorePosition] = useState<StorePosition | null>(
+        null
+    );
+    useEffect(() => {
+        let mounted = true;
+        getStorePosition().then((saved) => {
+            if (mounted) setStorePosition((current) => current ?? saved);
+        });
+        return () => {
+            mounted = false;
+        };
+    }, []);
 
     const lang = useLocalization();
 
@@ -135,6 +162,37 @@ export const QuickAccessView = () => {
                         }}
                     />
                 </PanelSectionRow>
+                <PanelSectionRow>
+                    <ToggleField
+                        label={lang('showOnStore')}
+                        description={lang('showOnStoreDesc')}
+                        checked={showOnStore}
+                        onChange={(checked) => {
+                            setShowOnStore(checked);
+                            updateCache(showOnStoreKey, checked);
+                        }}
+                    />
+                </PanelSectionRow>
+                {showOnStore && (
+                    <PanelSectionRow>
+                        <DropdownItem
+                            label={lang('storePosition')}
+                            menuLabel={lang('storePosition')}
+                            layout="below"
+                            rgOptions={storePositions.map((data) => ({
+                                data,
+                                label: lang(data),
+                            }))}
+                            selectedOption={
+                                storePosition ?? defaultStorePosition
+                            }
+                            onChange={({ data }: { data: StorePosition }) => {
+                                setStorePosition(data);
+                                updateCache(storePositionKey, data);
+                            }}
+                        />
+                    </PanelSectionRow>
+                )}
                 <PanelSectionRow>
                     <ToggleField
                         label={lang('toggleMainStat')}
