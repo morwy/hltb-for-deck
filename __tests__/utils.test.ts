@@ -1,4 +1,4 @@
-import { normalize } from '../src/utils';
+import { normalize, titleMatchDistance } from '../src/utils';
 
 describe('Other functions', () => {
     test('normalize() should make string lowercase', () => {
@@ -31,5 +31,27 @@ describe('Other functions', () => {
         expect(normalize('Never Alone (Kisima Ingitchuna)')).toBe(
             'never alone kisima ingitchuna'
         );
+    });
+});
+
+describe('titleMatchDistance', () => {
+    test('rejects other games returned for Beyond The Mist', () => {
+        const title = normalize('Beyond The Mist');
+        expect(
+            titleMatchDistance(
+                title,
+                normalize('Xuan-Yuan Sword: Mists Beyond the Mountains')
+            )
+        ).toBe(Infinity);
+        expect(
+            titleMatchDistance(title, normalize('Beyond The Mist: Beginnings'))
+        ).toBe(Infinity);
+    });
+
+    test('allows minor spelling differences and keeps numbered sequels distinct', () => {
+        expect(titleMatchDistance('colors of magic', 'colours of magic')).toBe(
+            1
+        );
+        expect(titleMatchDistance('half life 2', 'half life 3')).toBe(Infinity);
     });
 });

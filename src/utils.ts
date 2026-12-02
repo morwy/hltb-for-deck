@@ -1,3 +1,5 @@
+import { get as editDistance } from 'fast-levenshtein';
+
 export const normalize = (str: string) => {
     return str
         .toLowerCase()
@@ -5,6 +7,21 @@ export const normalize = (str: string) => {
         .replace(/\s\s+/g, ' ') // replacing multiple whitespaces by a single space for consistency
         .trim();
 };
+
+// For normalized titles, allow one spelling edit per five characters.
+// Keep sequel numbers distinct even when the rest of the name is identical.
+export function titleMatchDistance(name: string, candidate: string): number {
+    const maxEdits = Math.floor(Math.min(name.length, candidate.length) / 5);
+    if (
+        Math.abs(name.length - candidate.length) > maxEdits ||
+        name.match(/\d+/g)?.join(' ') !== candidate.match(/\d+/g)?.join(' ')
+    ) {
+        return Infinity;
+    }
+
+    const distance = editDistance(name, candidate, { useCollator: true });
+    return distance <= maxEdits ? distance : Infinity;
+}
 
 export const EMPTY_STAT = '--';
 
