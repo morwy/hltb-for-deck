@@ -28,9 +28,9 @@ interface GameStatsProps {
     isSteamGame: boolean;
 }
 
-const detailsButtonClasses =
-    findClassModule((classes) => classes.DeckVerifiedInfo && classes.Details) ??
-    {};
+const detailsButtonClasses = findClassModule(
+    (classes) => classes.DeckVerifiedInfo && classes.Details
+);
 
 interface JoinedBlur {
     height: string;
@@ -280,13 +280,17 @@ export const GameStats = ({ game, appId, id, isSteamGame }: GameStatsProps) => {
                         <li className="hltb-details-item">
                             <Focusable
                                 className={`${
-                                    detailsButtonClasses.DeckVerifiedInfo ?? ''
+                                    detailsButtonClasses?.DeckVerifiedInfo ??
+                                    'hltb-details-fallback'
                                 } hltb-details-container`}
-                                focusClassName={detailsButtonClasses.Focused}
+                                focusClassName={
+                                    detailsButtonClasses?.Focused ??
+                                    'hltb-details-focused'
+                                }
                             >
                                 <Focusable
                                     className={`${
-                                        detailsButtonClasses.Details ?? ''
+                                        detailsButtonClasses?.Details ?? ''
                                     } hltb-details-btn`}
                                     onActivate={() =>
                                         Navigation.NavigateToExternalWeb(

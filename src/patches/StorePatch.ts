@@ -8,7 +8,7 @@
 // which only exists while the store is open and is disposed on leaving it.
 
 import { fetchNoCors } from '@decky/api';
-import { findModuleExport, Navigation } from '@decky/ui';
+import { findModuleExport, Navigation, Router } from '@decky/ui';
 import { STORE_BAR_CSS } from '../components/GameStats/style';
 import {
     getPreference,
@@ -74,10 +74,20 @@ const storeGames = new Map<number, StoreGame | null>();
 
 function findRouterHistory(): RouterHistory | null {
     try {
-        const history = findModuleExport(
-            (moduleExport: any) => moduleExport?.m_history !== undefined
-        )?.m_history;
-        return typeof history?.listen === 'function' ? history : null;
+        const mainWindow = Router?.WindowStore?.GamepadUIMainWindowInstance as
+            | { m_history?: RouterHistory }
+            | undefined;
+        if (typeof mainWindow?.m_history?.listen === 'function') {
+            return mainWindow.m_history;
+        }
+
+        return (
+            findModuleExport(
+                (owner) =>
+                    typeof owner?.m_history?.listen === 'function' &&
+                    typeof owner.m_history.location?.pathname === 'string'
+            )?.m_history ?? null
+        );
     } catch (error) {
         console.error('HLTB - failed to find router history:', error);
         return null;
