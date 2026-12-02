@@ -2,28 +2,23 @@
 //
 // The store is a separate browser tab, not part of Steam's React UI. This
 // watches Steam's router for the store route, connects to the store tab through
-// the CEF debugger that Decky itself runs on, and shows a store box pinned to
-// the page's body. Nothing depends on the store's own HTML.
+// the CEF debugger that Decky itself runs on, and shows the box over the game page.
 //
 // Everything that keeps running (socket, timers) belongs to one StoreSession,
 // which only exists while the store is open and is disposed on leaving it.
 
 import { fetchNoCors } from '@decky/api';
 import { findModuleExport, Navigation } from '@decky/ui';
-import { HLTB_BAR_CSS, STORE_BAR_CSS } from '../components/GameStats/style';
-import {
-    getAppearanceState,
-    hydrateAppearance,
-    subscribeAppearance,
-    toStyleVars,
-} from '../appearance';
+import { STORE_BAR_CSS } from '../components/GameStats/style';
 import {
     getPreference,
     getShowOnStore,
     getStatPreferences,
+    getStorePosition,
     hideDetailsKey,
     showOnStoreKey,
     statPreferencesKey,
+    storePositionKey,
     subscribeCache,
 } from '../hooks/Cache';
 import { fetchSteamAppDetails } from '../hooks/HltbApi';
@@ -51,7 +46,6 @@ const DETAILS_BUTTON_BINDING = 'hltbForDeckOpenDetails';
 // so give the tab a moment before reading its URL.
 const INITIAL_CONNECT_DELAY_MS = 1000;
 const MAX_RETRY_DELAY_MS = 5000;
-// Settings sliders fire many changes in a row; update the store box once they settle.
 const STORE_BOX_UPDATE_DELAY_MS = 150;
 // The same app types the library shows stats for.
 const STORE_GAME_TYPES = new Set(['game', 'demo']);
@@ -138,10 +132,10 @@ async function buildStoreBoxPayload(
         return null;
     }
 
-    const [preferences, hideDetails] = await Promise.all([
+    const [preferences, hideDetails, position] = await Promise.all([
         getStatPreferences(),
         getPreference(),
-        hydrateAppearance(),
+        getStorePosition(),
     ]);
     const hours = translate('hours');
     const rows: StoreBoxRow[] = [];
@@ -181,8 +175,8 @@ async function buildStoreBoxPayload(
     return {
         id: STORE_BOX_ID,
         detailsBinding: DETAILS_BUTTON_BINDING,
-        css: HLTB_BAR_CSS + STORE_BAR_CSS,
-        vars: toStyleVars(getAppearanceState()) as Record<string, string>,
+        position,
+        css: STORE_BAR_CSS,
         rows,
         viewDetails,
     };
@@ -214,8 +208,8 @@ class StoreSession {
         // bar does. Only while this session exists.
         const scheduleUpdate = () => this.scheduleStoreBoxUpdate();
         this.unsubscribers.push(
-            subscribeAppearance(scheduleUpdate),
             subscribeCache(statPreferencesKey, scheduleUpdate),
+            subscribeCache(storePositionKey, scheduleUpdate),
             subscribeCache(hideDetailsKey, scheduleUpdate)
         );
         this.schedule(() => this.connect(), INITIAL_CONNECT_DELAY_MS);

@@ -11,9 +11,14 @@ import { useEffect, useState } from 'react';
 import {
     backgroundStyleKey,
     clearCache,
+    defaultStorePosition,
+    getStorePosition,
     hideDetailsKey,
     showOnStoreKey,
     statPreferencesKey,
+    StorePosition,
+    storePositionKey,
+    storePositions,
     styleKey,
     updateCache,
 } from '../../hooks/Cache';
@@ -68,6 +73,19 @@ export const QuickAccessView = () => {
     );
 
     const preferences = useStatPreferences();
+
+    const [storePosition, setStorePosition] = useState<StorePosition | null>(
+        null
+    );
+    useEffect(() => {
+        let mounted = true;
+        getStorePosition().then((saved) => {
+            if (mounted) setStorePosition((current) => current ?? saved);
+        });
+        return () => {
+            mounted = false;
+        };
+    }, []);
 
     const lang = useLocalization();
 
@@ -155,6 +173,26 @@ export const QuickAccessView = () => {
                         }}
                     />
                 </PanelSectionRow>
+                {showOnStore && (
+                    <PanelSectionRow>
+                        <DropdownItem
+                            label={lang('storePosition')}
+                            menuLabel={lang('storePosition')}
+                            layout="below"
+                            rgOptions={storePositions.map((data) => ({
+                                data,
+                                label: lang(data),
+                            }))}
+                            selectedOption={
+                                storePosition ?? defaultStorePosition
+                            }
+                            onChange={({ data }: { data: StorePosition }) => {
+                                setStorePosition(data);
+                                updateCache(storePositionKey, data);
+                            }}
+                        />
+                    </PanelSectionRow>
+                )}
                 <PanelSectionRow>
                     <ToggleField
                         label={lang('toggleMainStat')}

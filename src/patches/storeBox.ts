@@ -3,6 +3,8 @@
 // no imports, no outside variables, no helpers. Data only comes in as JSON and
 // is only written with textContent.
 
+import type { StorePosition } from '../hooks/Cache';
+
 export interface StoreBoxRow {
     value: string;
     label: string;
@@ -11,8 +13,8 @@ export interface StoreBoxRow {
 export interface StoreBoxPayload {
     id: string;
     detailsBinding: string;
+    position: StorePosition;
     css: string;
-    vars: Record<string, string>;
     rows: StoreBoxRow[];
     viewDetails: { label: string; gameId: number } | null;
 }
@@ -29,33 +31,47 @@ export function showStoreBox(payload: StoreBoxPayload) {
 
     var host = document.createElement('div');
     host.id = payload.id;
+    var container = document.body;
     // Inline !important so the store's own stylesheets can't move the box.
     var positioning: Record<string, string> = {
         position: 'fixed',
-        left: '16px',
-        bottom: '20px',
         'z-index': '999998',
         'max-width': 'calc(100vw - 32px)',
         margin: '0',
         padding: '0',
         display: 'block',
     };
+    if (payload.position.startsWith('top')) {
+        container =
+            document.getElementById('responsive_page_template_content') ??
+            container;
+        positioning.top =
+            'calc(var(--responsive-menu-floating-height, 0px) + max(var(--store-menu-overlap-height, 46px), var(--store-menu-floating-height, 0px)) + 20px)';
+    } else {
+        positioning.bottom = '20px';
+    }
+    if (payload.position.endsWith('Middle')) {
+        positioning.left = '50%';
+        positioning.transform = 'translateX(-50%)';
+    } else {
+        positioning[payload.position.endsWith('Right') ? 'right' : 'left'] =
+            '20px';
+    }
     for (var property in positioning) {
         host.style.setProperty(property, positioning[property], 'important');
     }
-    for (var name in payload.vars) {
-        host.style.setProperty(name, payload.vars[name]);
-    }
-
     var root = host.attachShadow({ mode: 'open' });
     var style = document.createElement('style');
     style.textContent = payload.css;
     root.appendChild(style);
 
-    var wrapper = document.createElement('div');
+    var wrapper = document.createElement('section');
     wrapper.className = 'hltb-store';
-    var info = document.createElement('div');
-    info.className = 'hltb-info';
+    var heading = document.createElement('h2');
+    heading.textContent = 'HowLongToBeat';
+    wrapper.appendChild(heading);
+    var body = document.createElement('div');
+    body.className = 'hltb-store-body';
     var list = document.createElement('ul');
 
     for (var i = 0; i < payload.rows.length; i++) {
@@ -70,15 +86,14 @@ export function showStoreBox(payload: StoreBoxPayload) {
         item.appendChild(label);
         list.appendChild(item);
     }
+    if (list.childElementCount) {
+        body.appendChild(list);
+    }
 
     var details = payload.viewDetails;
     var openHltbGamePage = (window as any)[payload.detailsBinding];
-    // Without the binding the button couldn't do anything, so leave it out.
-    // It goes last in the stats row, like in the library.
     if (details && typeof openHltbGamePage === 'function') {
         var gameId = String(details.gameId);
-        var buttonItem = document.createElement('li');
-        buttonItem.className = 'hltb-details-item';
         var button = document.createElement('button');
         button.type = 'button';
         button.className = 'hltb-details-btn';
@@ -86,14 +101,15 @@ export function showStoreBox(payload: StoreBoxPayload) {
         button.addEventListener('click', function () {
             openHltbGamePage(gameId);
         });
-        buttonItem.appendChild(button);
-        list.appendChild(buttonItem);
+        body.appendChild(button);
     }
 
-    info.appendChild(list);
-    wrapper.appendChild(info);
+    if (!body.childElementCount) {
+        return;
+    }
+    wrapper.appendChild(body);
     root.appendChild(wrapper);
-    document.body.appendChild(host);
+    container.appendChild(host);
 }
 
 export function removeStoreBox(id: string) {

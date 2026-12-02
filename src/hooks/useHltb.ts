@@ -7,6 +7,8 @@ import { fetchHltbGameStats } from './HltbApi';
 // to forcefully invalidate cache, so that the user doesn't
 // have to manually clear it.
 const statsVersion = 1;
+const pendingLookups = new Map<number, Promise<HLTBStats | null>>();
+
 function hasVersionChanged(cache: HLTBStats) {
     return cache.version !== statsVersion;
 }
@@ -26,7 +28,22 @@ function needCacheUpdate(cache: HLTBStats) {
 
 // Returns cached stats while they're fresh, otherwise fetches and caches them.
 // Returns null if nothing fresh is cached and the fetch fails.
-export async function getHltbStats(
+export function getHltbStats(
+    appId: number,
+    appName: string,
+    isSteamGame: boolean
+): Promise<HLTBStats | null> {
+    const pending = pendingLookups.get(appId);
+    if (pending) return pending;
+
+    const lookup = loadHltbStats(appId, appName, isSteamGame).finally(() => {
+        pendingLookups.delete(appId);
+    });
+    pendingLookups.set(appId, lookup);
+    return lookup;
+}
+
+async function loadHltbStats(
     appId: number,
     appName: string,
     isSteamGame: boolean
@@ -53,7 +70,9 @@ export async function getHltbStats(
             version: statsVersion,
         },
     };
-    updateCache(`${appId}`, newStats);
+    await updateCache(`${appId}`, newStats).catch((error) =>
+        console.error('HLTB - failed to cache game stats:', error)
+    );
     console.log(
         `HLTB data updated for ${appId}. Using HLTB game id ${hltbGameStats.gameId}.`
     );
