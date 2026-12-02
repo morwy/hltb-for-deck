@@ -14,10 +14,12 @@ import {
     getPreference,
     getShowOnStore,
     getStatPreferences,
+    getStorePlacement,
     getStorePosition,
     hideDetailsKey,
     showOnStoreKey,
     statPreferencesKey,
+    storePlacementKey,
     storePositionKey,
     subscribeCache,
 } from '../hooks/Cache';
@@ -142,9 +144,10 @@ async function buildStoreBoxPayload(
         return null;
     }
 
-    const [preferences, hideDetails, position] = await Promise.all([
+    const [preferences, hideDetails, placement, position] = await Promise.all([
         getStatPreferences(),
         getPreference(),
+        getStorePlacement(),
         getStorePosition(),
     ]);
     const hours = translate('hours');
@@ -185,6 +188,7 @@ async function buildStoreBoxPayload(
     return {
         id: STORE_BOX_ID,
         detailsBinding: DETAILS_BUTTON_BINDING,
+        placement,
         position,
         css: STORE_BAR_CSS,
         rows,
@@ -219,6 +223,7 @@ class StoreSession {
         const scheduleUpdate = () => this.scheduleStoreBoxUpdate();
         this.unsubscribers.push(
             subscribeCache(statPreferencesKey, scheduleUpdate),
+            subscribeCache(storePlacementKey, scheduleUpdate),
             subscribeCache(storePositionKey, scheduleUpdate),
             subscribeCache(hideDetailsKey, scheduleUpdate)
         );
