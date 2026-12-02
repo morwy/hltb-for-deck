@@ -6,7 +6,7 @@ import { fetchHltbGameStats } from './HltbApi';
 // This number should be incremented whenever it is needed
 // to forcefully invalidate cache, so that the user doesn't
 // have to manually clear it.
-const statsVersion = 1;
+const statsVersion = 2;
 const pendingLookups = new Map<number, Promise<HLTBStats | null>>();
 
 function hasVersionChanged(cache: HLTBStats) {

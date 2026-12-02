@@ -75,6 +75,7 @@ export const patchAppPage = () => {
                             spliceIndex,
                             0,
                             <GameStats
+                                key={appId}
                                 id="hltb-for-deck"
                                 game={game}
                                 appId={appId}

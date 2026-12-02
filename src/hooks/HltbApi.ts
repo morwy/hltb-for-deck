@@ -1,6 +1,5 @@
 import { fetchNoCors } from '@decky/api';
-import { get } from 'fast-levenshtein';
-import { normalize } from '../utils';
+import { normalize, titleMatchDistance } from '../utils';
 import {
     clearApiBootstrapCache,
     getApiBootstrapCache,
@@ -24,11 +23,6 @@ interface SearchAuth {
     token: string;
     hpKey?: string;
     hpVal?: string;
-}
-
-interface SearchResultsState {
-    appName: string;
-    results: SearchResults;
 }
 
 let searchUrl: string = '';
@@ -617,39 +611,6 @@ export async function fetchSteamAppDetails(
     }
 }
 
-async function fetchEnglishSteamAppName(appId: number): Promise<string | null> {
-    return (await fetchSteamAppDetails(appId))?.name ?? null;
-}
-
-async function fetchSearchResultsState(
-    appName: string,
-    appId?: number
-): Promise<SearchResultsState | null> {
-    const results = await fetchSearchResults(appName);
-    if (results === null) {
-        return null;
-    }
-
-    if (results.data.length > 0 || typeof appId !== 'number') {
-        return { appName, results };
-    }
-
-    const englishAppName = await fetchEnglishSteamAppName(appId);
-    if (englishAppName === null || englishAppName === appName) {
-        return { appName, results };
-    }
-
-    const englishResults = await fetchSearchResults(englishAppName);
-    if (englishResults === null) {
-        return null;
-    }
-
-    return {
-        appName: englishAppName,
-        results: englishResults,
-    };
-}
-
 async function fetchGamePageDataWithKey(gameId: number, apiKey: string) {
     return fetchNoCors(
         `https://howlongtobeat.com/_next/data/${apiKey}/game/${gameId}.json`,
@@ -717,23 +678,12 @@ async function fetchGameData(gameId: number) {
     return gameData;
 }
 
-async function fetchMostCompatibleGameData(
+// An empty match (undefined) permits an English-title retry. A failed request (null) stops the lookup.
+async function findMatchingGame(
+    searchResults: SearchResults,
     appName: string,
-    appId?: number,
-    hltbGameId?: number
-) {
-    if (typeof hltbGameId === 'number') {
-        return await fetchGameData(hltbGameId);
-    }
-
-    const searchState = await fetchSearchResultsState(appName, appId);
-    if (searchState === null) {
-        // Error already logged
-        return null;
-    }
-
-    const { appName: resolvedAppName, results: searchResults } = searchState;
-
+    appId?: number
+): Promise<GameData | null | undefined> {
     const gameDataCache = new Map<number, GameData>();
     const getGameData = async (gameId: number) => {
         return gameDataCache.get(gameId) ?? (await fetchGameData(gameId));
@@ -758,33 +708,54 @@ async function fetchMostCompatibleGameData(
 
     // Search by app name if not found by appId
     for (const item of searchResults.data) {
-        if (item.game_name === resolvedAppName) {
+        if (item.game_name === appName) {
             return getGameData(item.game_id);
         }
     }
 
-    // Couldn't find anything, find a closest match
-    if (searchResults.data.length > 0) {
-        const possibleChoices = searchResults.data
-            .map((item) => {
-                return {
-                    minEditDistance: get(resolvedAppName, item.game_name, {
-                        useCollator: true,
-                    }),
-                    item,
-                };
-            })
-            .sort((a, b) => {
-                if (a.minEditDistance === b.minEditDistance) {
-                    return b.item.comp_all_count - a.item.comp_all_count;
-                } else {
-                    return a.minEditDistance - b.minEditDistance;
-                }
-            });
-        return getGameData(possibleChoices[0].item.game_id);
+    // Allow small spelling differences only when HLTB has no conflicting Steam ID.
+    const closeMatches = searchResults.data
+        .filter(
+            (item) => (gameDataCache.get(item.game_id)?.profile_steam ?? 0) <= 0
+        )
+        .map((item) => ({
+            item,
+            distance: titleMatchDistance(appName, item.game_name),
+        }))
+        .filter(({ distance }) => Number.isFinite(distance))
+        .sort(
+            (a, b) =>
+                a.distance - b.distance ||
+                b.item.comp_all_count - a.item.comp_all_count
+        );
+    const closest = closeMatches[0];
+    return closest ? getGameData(closest.item.game_id) : undefined;
+}
+
+async function fetchMostCompatibleGameData(
+    appName: string,
+    appId?: number,
+    hltbGameId?: number
+) {
+    if (typeof hltbGameId === 'number') {
+        return fetchGameData(hltbGameId);
     }
 
-    return null;
+    const name = normalize(appName);
+    if (!name) return null;
+    const results = await fetchSearchResults(name);
+    if (!results) return null;
+
+    const match = await findMatchingGame(results, name, appId);
+    // A localized search can return unrelated results even when the English title matches.
+    if (match !== undefined || appId === undefined) return match ?? null;
+
+    const englishName = (await fetchSteamAppDetails(appId))?.name;
+    if (!englishName || englishName === name) return null;
+    const englishResults = await fetchSearchResults(englishName);
+    return englishResults
+        ? (await findMatchingGame(englishResults, englishName, appId)) ?? null
+        : null;
 }
 
 export async function fetchHltbGameStats(
