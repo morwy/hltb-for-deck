@@ -20,7 +20,7 @@
         "@commitlint/cli": "^17.8.1",
         "@commitlint/config-conventional": "^17.8.1",
         "@decky/rollup": "^1.0.2",
-        "@decky/ui": "^4.16.5",
+        "@decky/ui": "^5.0.2",
         "@types/fast-levenshtein": "^0.0.2",
         "@types/jest": "^29.5.14",
         "@types/react": "^17.0.90",

@@ -142,6 +142,21 @@ const HLTB_BAR_CSS = `
     gap: 0;
     justify-content: center;
 }
+
+.hltb-details-fallback .hltb-details-btn {
+    color: #fff;
+    background-color: #3d4450;
+    border-radius: 2px;
+    padding: 6px 14px;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.hltb-details-fallback.hltb-details-focused .hltb-details-btn,
+.hltb-details-fallback:focus-within .hltb-details-btn {
+    color: #000;
+    background-color: #fff;
+}
 `;
 
 export default <style>{HLTB_BAR_CSS}</style>;
