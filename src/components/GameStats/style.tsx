@@ -163,8 +163,7 @@ export default <style>{HLTB_BAR_CSS}</style>;
 
 export const STORE_BAR_CSS = `
 :host {
-    --hltb-store-content-width: min(1280px, 100% - 2 * var(--gpSpace-Gutter, 24px));
-    width: calc((var(--hltb-store-content-width) - 2 * var(--gpSpace-FocusRingAffordance, 10px) - 12px) / 2);
+    width: max-content;
 }
 
 .hltb-store {
@@ -196,8 +195,8 @@ export const STORE_BAR_CSS = `
 
 .hltb-store ul {
     display: grid;
-    flex: 1 1 6em;
-    grid-template-columns: repeat(auto-fit, minmax(min(6em, 100%), 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, max-content);
     list-style: none;
     margin: 0;
     padding: 0;
