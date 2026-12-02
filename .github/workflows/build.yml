@@ -3,6 +3,16 @@ name: Build and Release HLTB for Deck
 # Creating releases manually via GUI.
 on: 
   workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        required: true
+        default: patch
+        options:
+          - patch
+          - minor
+          - major
   pull_request:
     types: [opened, synchronize, reopened]
 
@@ -31,7 +41,7 @@ jobs:
         id: increment-npm-version
         with:
           scheme: semver
-          increment: patch
+          increment: ${{ inputs.bump || 'patch' }}
 
       - name: Write incremented version to package.json
         uses: reedyuk/npm-version@1.2.2
