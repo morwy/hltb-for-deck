@@ -11,6 +11,10 @@ export const hideDetailsKey = 'hltb-hide-details';
 export const statPreferencesKey = 'hltb-stat-preferences';
 export const appearanceKey = 'hltb-appearance';
 export const showOnStoreKey = 'hltb-show-on-store';
+export const storePlacementKey = 'hltb-store-placement';
+export const storePlacements = ['floating', 'inline'] as const;
+export type StorePlacement = typeof storePlacements[number];
+export const defaultStorePlacement: StorePlacement = 'floating';
 export const storePositionKey = 'hltb-store-position';
 export const storePositions = [
     'topLeft',
@@ -217,6 +221,11 @@ export async function getStorePosition(): Promise<StorePosition> {
     );
 }
 
+export async function getStorePlacement(): Promise<StorePlacement> {
+    const saved = await getCache<unknown>(storePlacementKey);
+    return saved === 'inline' ? 'inline' : defaultStorePlacement;
+}
+
 export async function getStatPreferences(): Promise<StatPreferences | null> {
     const preferences = await localforage.getItem<StatPreferences>(
         statPreferencesKey
@@ -231,6 +240,7 @@ const PREFERENCE_KEYS = [
     statPreferencesKey,
     appearanceKey,
     showOnStoreKey,
+    storePlacementKey,
     storePositionKey,
 ];
 
