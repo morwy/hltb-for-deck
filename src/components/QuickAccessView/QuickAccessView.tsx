@@ -181,7 +181,7 @@ export const QuickAccessView = () => {
                 )}
                 <PanelSectionRow>
                     <ToggleField
-                        label={lang('toggleMainStat')}
+                        label={lang('mainStory')}
                         explainer={lang('toggleMainStatDesc')}
                         checked={preferences.showMain}
                         onChange={() => toggleShowMain()}
@@ -189,7 +189,7 @@ export const QuickAccessView = () => {
                 </PanelSectionRow>
                 <PanelSectionRow>
                     <ToggleField
-                        label={lang('toggleMainPlusStat')}
+                        label={lang('mainPlusExtras')}
                         explainer={lang('toggleMainPlusStatDesc')}
                         checked={preferences.showMainPlus}
                         onChange={() => toggleShowMainPlus()}
@@ -197,7 +197,7 @@ export const QuickAccessView = () => {
                 </PanelSectionRow>
                 <PanelSectionRow>
                     <ToggleField
-                        label={lang('toggleCompletionistStat')}
+                        label={lang('completionist')}
                         explainer={lang('toggleCompletionistStatDesc')}
                         checked={preferences.showComplete}
                         onChange={() => toggleShowComplete()}
@@ -205,7 +205,7 @@ export const QuickAccessView = () => {
                 </PanelSectionRow>
                 <PanelSectionRow>
                     <ToggleField
-                        label={lang('toggleAllPlayStylesStat')}
+                        label={lang('allStyles')}
                         explainer={lang('toggleAllPlayStylesStatDesc')}
                         checked={preferences.showAllStyles}
                         onChange={() => toggleShowAllStyles()}
@@ -213,7 +213,7 @@ export const QuickAccessView = () => {
                 </PanelSectionRow>
                 <PanelSectionRow>
                     <ToggleField
-                        label={lang('toggleDetailsButton')}
+                        label={lang('detailsButton')}
                         explainer={lang('toggleDetailsButtonDesc')}
                         checked={!hideDetails}
                         onChange={(checked) => {

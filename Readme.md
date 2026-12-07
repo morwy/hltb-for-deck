@@ -21,7 +21,7 @@ Currently this is an actively maintained fork of [original HLTB for Deck plugin]
 
 ## Library
 
-In the Quick Access Menu, choose which playtime stats appear in the library and on Store pages. Turn on **Toggle Details button** to show the link to the game's HowLongToBeat page. The style and customization settings below apply to the library bar.
+In the Quick Access Menu, choose which playtime stats appear in the library and on Store pages. Turn on **Details button** to show the link to the game's HowLongToBeat page. The style and customization settings below apply to the library bar.
 
 - **Style** lets you choose Default or Clean Gameview. Use Clean Gameview with the matching CSS Loader theme.
 - **Position** appears for Clean Gameview. Bottom places the bar above Play. Left and Right show the stats in a vertical column on that side of the game artwork.
