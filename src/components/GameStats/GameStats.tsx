@@ -8,7 +8,6 @@ import {
 } from '@decky/ui';
 import useHltb from '../../hooks/useHltb';
 import {
-    isCleanStyle,
     useBackgroundStyle,
     usePreference,
     useStyle,
@@ -36,6 +35,12 @@ interface JoinedBlur {
     height: string;
     paddingTop: string;
 }
+
+const cleanLayoutClasses = {
+    bottom: 'hltb-info-clean-default',
+    left: 'hltb-info-clean hltb-info-clean-left',
+    right: 'hltb-info-clean',
+};
 
 function findTopCapsuleParent(ref: HTMLDivElement | null): Element | null {
     const children = ref?.parentElement?.children;
@@ -135,10 +140,12 @@ export const GameStats = ({ game, appId, id, isSteamGame }: GameStatsProps) => {
     const { showMain, showMainPlus, showComplete, showAllStyles } =
         useStatPreferences();
     const hltbStyle = useStyle();
+    const cleanPosition =
+        hltbStyle?.style === 'clean' ? hltbStyle.position : null;
     const backgroundStyle = useBackgroundStyle();
     const blurEnabled =
         appearance.custom &&
-        isCleanStyle(hltbStyle) &&
+        cleanPosition !== null &&
         backgroundStyle === 'blur';
     const hideDetails = usePreference();
     const baseClass = hltbStyle === null ? 'hltb-info-absolute' : 'hltb-info';
@@ -148,8 +155,9 @@ export const GameStats = ({ game, appId, id, isSteamGame }: GameStatsProps) => {
         !showStats ||
         gameLaunching;
     const [joinedBlur, setJoinedBlur] = useState<JoinedBlur | null>(null);
+    const canJoinBlur = blurEnabled && cleanPosition === 'bottom' && !hide;
     useEffect(() => {
-        if (!blurEnabled || hltbStyle !== 'clean-default' || hide) {
+        if (!canJoinBlur) {
             setJoinedBlur(null);
             return;
         }
@@ -198,24 +206,8 @@ export const GameStats = ({ game, appId, id, isSteamGame }: GameStatsProps) => {
             resize.disconnect();
             theme.disconnect();
         };
-    }, [blurEnabled, hltbStyle, hide]);
-    const joinNativeBlur =
-        blurEnabled &&
-        hltbStyle === 'clean-default' &&
-        !hide &&
-        joinedBlur !== null;
-    let hltbInfoStyle = '';
-    switch (hltbStyle) {
-        case 'clean':
-        case 'clean-left':
-            hltbInfoStyle = 'hltb-info-clean';
-            break;
-        case 'clean-default':
-            hltbInfoStyle = 'hltb-info-clean-default';
-            break;
-    }
-    const hltbInfoPosition =
-        hltbStyle === 'clean-left' ? 'hltb-info-clean-left' : '';
+    }, [canJoinBlur]);
+    const joinNativeBlur = canJoinBlur && joinedBlur !== null;
     return (
         <div
             id={id}
@@ -231,7 +223,11 @@ export const GameStats = ({ game, appId, id, isSteamGame }: GameStatsProps) => {
             {joinNativeBlur &&
                 joinedBlurStyle(joinedBlur.height, joinedBlur.paddingTop)}
             <div
-                className={`${baseClass} ${hltbInfoStyle} ${hltbInfoPosition}`}
+                className={
+                    cleanPosition
+                        ? `${baseClass} ${cleanLayoutClasses[cleanPosition]}`
+                        : baseClass
+                }
                 style={toStyleVars(appearance)}
             >
                 <ul

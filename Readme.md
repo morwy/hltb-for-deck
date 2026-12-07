@@ -19,24 +19,27 @@ Currently this is an actively maintained fork of [original HLTB for Deck plugin]
 - Results are cached for 12 hours (cache can be cleared from QAM page for HLTB for Deck)
 - Change the library bar's appearance from the Quick Access Menu
 
-## Steam Store
+## Library
 
-The HLTB box matches the other Steam Store panels and appears at the bottom left by default. In the Quick Access Menu, use **Store box position** to choose one of six positions, or turn off **Show on store pages** to hide it.
+In the Quick Access Menu, choose which playtime stats appear in the library and on Store pages. Turn on **Details button** to show the link to the game's HowLongToBeat page. The style and customization settings below apply to the library bar.
 
-## Appearance
-
-These Quick Access Menu settings apply to the library bar.
-
-- **HLTB Style**: The "Clean" styles are intended to work with the CSS Loader Theme "Clean Gameview"
-- **Customize appearance**: Enable custom colors, opacity and text size for the HLTB bar
-- **Background style**: Choose Default or Blur for Clean layouts
-- **Background opacity**: Darkens the bar so stats stay readable over bright hero art (Clean and Clean Left)
+- **Style** lets you choose Default or Clean Gameview. Use Clean Gameview with the matching CSS Loader theme.
+- **Position** appears for Clean Gameview. Bottom places the bar above Play. Left and Right show the stats in a vertical column on that side of the game artwork.
+- **Customize appearance** lets you adjust text size and shadow in both styles and opens the options for the selected style.
+- **Background style** offers Default or Blur for Clean Gameview.
+- **Background opacity** adjusts the backdrop behind the stats in the Left and Right positions.
 - **Text shadow**: Adds a shadow behind the stats for extra contrast
 - **Text size**: Scales the stat numbers and labels
 - **Bottom border**: Shows a divider line under the HLTB bar (Default)
 - **Reset appearance**: Restore the default appearance settings
 
-**Clear Cache** removes cached game results, not your settings.
+## Store
+
+Turn on **Show on store pages** to display stats on game pages. Under **Store box placement**, choose **Inline** to show the stats within the page or **Floating** to choose one of six positions. The default is **Floating** at the bottom left.
+
+## Misc
+
+**Clear Cache** removes cached game results and keeps your settings.
 
 ## Manual installation in Decky
 

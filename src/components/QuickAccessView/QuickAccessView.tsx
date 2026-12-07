@@ -11,11 +11,14 @@ import { useEffect, useState } from 'react';
 import {
     backgroundStyleKey,
     clearCache,
+    cleanPositions,
+    defaultLibraryStyle,
     defaultStorePlacement,
     defaultStorePosition,
     getStorePlacement,
     getStorePosition,
     hideDetailsKey,
+    type LibraryStylePreferences,
     showOnStoreKey,
     statPreferencesKey,
     StorePlacement,
@@ -29,8 +32,6 @@ import {
 } from '../../hooks/Cache';
 import {
     HLTBBackgroundStyle,
-    HLTBStyle,
-    isCleanStyle,
     useBackgroundStyle,
     usePreference,
     useShowOnStore,
@@ -51,8 +52,13 @@ export const QuickAccessView = () => {
     };
     // Show selections immediately while settings are saved.
     const persistedStyle = useStyle();
-    const [style, setStyle] = useState<HLTBStyle>(persistedStyle);
-    useEffect(() => setStyle(persistedStyle), [persistedStyle]);
+    const [libraryStyle, setLibraryStyle] = useState(persistedStyle);
+    useEffect(() => setLibraryStyle(persistedStyle), [persistedStyle]);
+    const { style, position } = libraryStyle ?? defaultLibraryStyle;
+    const saveLibraryStyle = (next: LibraryStylePreferences) => {
+        setLibraryStyle(next);
+        void updateCache(styleKey, next);
+    };
 
     const persistedBackgroundStyle = useBackgroundStyle();
     const [backgroundStyle, setBackgroundStyle] = useState<HLTBBackgroundStyle>(
@@ -107,13 +113,6 @@ export const QuickAccessView = () => {
         update({ ...DEFAULT_APPEARANCE, custom: true });
     };
 
-    const styleOptions = [
-        { data: 0, label: lang('default'), value: 'default' },
-        { data: 1, label: lang('clean'), value: 'clean' },
-        { data: 2, label: lang('cleanLeft'), value: 'clean-left' },
-        { data: 3, label: lang('cleanDefault'), value: 'clean-default' },
-    ] as const;
-
     const backgroundStyleOptions = [
         { data: 0, label: lang('default'), value: 'default' },
         { data: 1, label: lang('blur'), value: 'blur' },
@@ -140,44 +139,197 @@ export const QuickAccessView = () => {
     };
     return (
         <>
-            <PanelSection>
+            <PanelSection title={lang('library')}>
                 <PanelSectionRow>
                     <DropdownItem
-                        label={lang('hltbStyle')}
-                        description={lang('cleanDesc')}
-                        menuLabel={lang('hltbStyle')}
-                        rgOptions={styleOptions.map((o) => ({
-                            data: o.data,
-                            label: o.label,
-                        }))}
-                        selectedOption={
-                            styleOptions.find((o) => o.value === style)?.data ||
-                            0
-                        }
-                        onChange={(newVal: { data: number; label: string }) => {
-                            const newStyle =
-                                styleOptions.find((o) => o.data === newVal.data)
-                                    ?.value || 'default';
-                            setStyle(newStyle);
-                            updateCache(styleKey, newStyle);
+                        label={lang('style')}
+                        explainer={lang('cleanDesc')}
+                        layout="below"
+                        menuLabel={lang('style')}
+                        rgOptions={[
+                            { data: 'default', label: lang('default') },
+                            { data: 'clean', label: lang('cleanGameview') },
+                        ]}
+                        selectedOption={style}
+                        disabled={libraryStyle === null}
+                        onChange={({
+                            data,
+                        }: {
+                            data: LibraryStylePreferences['style'];
+                        }) => saveLibraryStyle({ style: data, position })}
+                    />
+                </PanelSectionRow>
+                {style === 'clean' && (
+                    <PanelSectionRow>
+                        <DropdownItem
+                            label={lang('position')}
+                            explainer={lang('cleanPositionDesc')}
+                            menuLabel={lang('position')}
+                            layout="below"
+                            rgOptions={cleanPositions.map((data) => ({
+                                data,
+                                label: lang(data),
+                            }))}
+                            selectedOption={position}
+                            onChange={({
+                                data,
+                            }: {
+                                data: LibraryStylePreferences['position'];
+                            }) => saveLibraryStyle({ style, position: data })}
+                        />
+                    </PanelSectionRow>
+                )}
+                <PanelSectionRow>
+                    <ToggleField
+                        label={lang('mainStory')}
+                        explainer={lang('toggleMainStatDesc')}
+                        checked={preferences.showMain}
+                        onChange={() => toggleShowMain()}
+                    />
+                </PanelSectionRow>
+                <PanelSectionRow>
+                    <ToggleField
+                        label={lang('mainPlusExtras')}
+                        explainer={lang('toggleMainPlusStatDesc')}
+                        checked={preferences.showMainPlus}
+                        onChange={() => toggleShowMainPlus()}
+                    />
+                </PanelSectionRow>
+                <PanelSectionRow>
+                    <ToggleField
+                        label={lang('completionist')}
+                        explainer={lang('toggleCompletionistStatDesc')}
+                        checked={preferences.showComplete}
+                        onChange={() => toggleShowComplete()}
+                    />
+                </PanelSectionRow>
+                <PanelSectionRow>
+                    <ToggleField
+                        label={lang('allStyles')}
+                        explainer={lang('toggleAllPlayStylesStatDesc')}
+                        checked={preferences.showAllStyles}
+                        onChange={() => toggleShowAllStyles()}
+                    />
+                </PanelSectionRow>
+                <PanelSectionRow>
+                    <ToggleField
+                        label={lang('detailsButton')}
+                        explainer={lang('toggleDetailsButtonDesc')}
+                        checked={!hideDetails}
+                        onChange={(checked) => {
+                            setHideDetails(!checked);
+                            updateCache(hideDetailsKey, !checked);
                         }}
                     />
                 </PanelSectionRow>
                 <PanelSectionRow>
                     <ToggleField
-                        label={lang('hideViewDetails')}
-                        description={lang('hideViewDetailsDesc')}
-                        checked={hideDetails}
-                        onChange={(checked) => {
-                            setHideDetails(checked);
-                            updateCache(hideDetailsKey, checked);
-                        }}
+                        label={lang('customizeAppearance')}
+                        explainer={lang('customizeAppearanceDesc')}
+                        checked={appearance.custom}
+                        onChange={(v) => update({ custom: v })}
                     />
                 </PanelSectionRow>
+                {appearance.custom && (
+                    <>
+                        {style === 'clean' && (
+                            <PanelSectionRow>
+                                <DropdownItem
+                                    label={lang('backgroundStyle')}
+                                    layout="below"
+                                    menuLabel={lang('backgroundStyle')}
+                                    rgOptions={backgroundStyleOptions.map(
+                                        (o) => ({
+                                            data: o.data,
+                                            label: o.label,
+                                        })
+                                    )}
+                                    selectedOption={
+                                        backgroundStyleOptions.find(
+                                            (o) => o.value === backgroundStyle
+                                        )?.data || 0
+                                    }
+                                    onChange={(newVal: {
+                                        data: number;
+                                        label: string;
+                                    }) => {
+                                        const newBackgroundStyle =
+                                            backgroundStyleOptions.find(
+                                                (o) => o.data === newVal.data
+                                            )?.value || 'default';
+                                        setBackgroundStyle(newBackgroundStyle);
+                                        updateCache(
+                                            backgroundStyleKey,
+                                            newBackgroundStyle
+                                        );
+                                    }}
+                                />
+                            </PanelSectionRow>
+                        )}
+                        {style === 'clean' && position !== 'bottom' && (
+                            <PanelSectionRow>
+                                <SliderField
+                                    label={lang('barOpacity')}
+                                    explainer={lang('barOpacityDesc')}
+                                    value={appearance.barAlpha}
+                                    min={0}
+                                    max={100}
+                                    step={1}
+                                    showValue
+                                    valueSuffix="%"
+                                    resetValue={DEFAULT_APPEARANCE.barAlpha}
+                                    onChange={(v) => update({ barAlpha: v })}
+                                />
+                            </PanelSectionRow>
+                        )}
+                        <PanelSectionRow>
+                            <ToggleField
+                                label={lang('textShadow')}
+                                explainer={lang('textShadowDesc')}
+                                checked={appearance.textShadow}
+                                onChange={(v) => update({ textShadow: v })}
+                            />
+                        </PanelSectionRow>
+                        <PanelSectionRow>
+                            <SliderField
+                                label={lang('textSize')}
+                                explainer={lang('textSizeDesc')}
+                                value={appearance.textScale}
+                                min={75}
+                                max={150}
+                                step={5}
+                                showValue
+                                valueSuffix="%"
+                                resetValue={DEFAULT_APPEARANCE.textScale}
+                                onChange={(v) => update({ textScale: v })}
+                            />
+                        </PanelSectionRow>
+                        {style === 'default' && (
+                            <PanelSectionRow>
+                                <ToggleField
+                                    label={lang('bottomBorder')}
+                                    explainer={lang('bottomBorderDesc')}
+                                    checked={appearance.border}
+                                    onChange={(v) => update({ border: v })}
+                                />
+                            </PanelSectionRow>
+                        )}
+                        <PanelSectionRow>
+                            <ButtonItem
+                                layout="below"
+                                onClick={handleResetAppearance}
+                            >
+                                {lang('resetAppearance')}
+                            </ButtonItem>
+                        </PanelSectionRow>
+                    </>
+                )}
+            </PanelSection>
+            <PanelSection title={lang('store')}>
                 <PanelSectionRow>
                     <ToggleField
                         label={lang('showOnStore')}
-                        description={lang('showOnStoreDesc')}
+                        explainer={lang('showOnStoreDesc')}
                         checked={showOnStore}
                         onChange={(checked) => {
                             setShowOnStore(checked);
@@ -225,147 +377,13 @@ export const QuickAccessView = () => {
                         />
                     </PanelSectionRow>
                 )}
-                <PanelSectionRow>
-                    <ToggleField
-                        label={lang('toggleMainStat')}
-                        description={lang('toggleMainStatDesc')}
-                        checked={preferences.showMain}
-                        onChange={() => toggleShowMain()}
-                    />
-                </PanelSectionRow>
-                <PanelSectionRow>
-                    <ToggleField
-                        label={lang('toggleMainPlusStat')}
-                        description={lang('toggleMainPlusStatDesc')}
-                        checked={preferences.showMainPlus}
-                        onChange={() => toggleShowMainPlus()}
-                    />
-                </PanelSectionRow>
-                <PanelSectionRow>
-                    <ToggleField
-                        label={lang('toggleCompletionistStat')}
-                        description={lang('toggleCompletionistStatDesc')}
-                        checked={preferences.showComplete}
-                        onChange={() => toggleShowComplete()}
-                    />
-                </PanelSectionRow>
-                <PanelSectionRow>
-                    <ToggleField
-                        label={lang('toggleAllPlayStylesStat')}
-                        description={lang('toggleAllPlayStylesStatDesc')}
-                        checked={preferences.showAllStyles}
-                        onChange={() => toggleShowAllStyles()}
-                    />
-                </PanelSectionRow>
+            </PanelSection>
+            <PanelSection title={lang('misc')}>
                 <PanelSectionRow>
                     <ButtonItem layout="below" onClick={handleClearCache}>
                         {lang('clearCache')}
                     </ButtonItem>
                 </PanelSectionRow>
-            </PanelSection>
-            <PanelSection title={lang('appearance')}>
-                <PanelSectionRow>
-                    <ToggleField
-                        label={lang('customizeAppearance')}
-                        description={lang('customizeAppearanceDesc')}
-                        checked={appearance.custom}
-                        onChange={(v) => update({ custom: v })}
-                    />
-                </PanelSectionRow>
-                {appearance.custom && (
-                    <>
-                        {isCleanStyle(style) && (
-                            <PanelSectionRow>
-                                <DropdownItem
-                                    label={lang('backgroundStyle')}
-                                    layout="below"
-                                    menuLabel={lang('backgroundStyle')}
-                                    rgOptions={backgroundStyleOptions.map(
-                                        (o) => ({
-                                            data: o.data,
-                                            label: o.label,
-                                        })
-                                    )}
-                                    selectedOption={
-                                        backgroundStyleOptions.find(
-                                            (o) => o.value === backgroundStyle
-                                        )?.data || 0
-                                    }
-                                    onChange={(newVal: {
-                                        data: number;
-                                        label: string;
-                                    }) => {
-                                        const newBackgroundStyle =
-                                            backgroundStyleOptions.find(
-                                                (o) => o.data === newVal.data
-                                            )?.value || 'default';
-                                        setBackgroundStyle(newBackgroundStyle);
-                                        updateCache(
-                                            backgroundStyleKey,
-                                            newBackgroundStyle
-                                        );
-                                    }}
-                                />
-                            </PanelSectionRow>
-                        )}
-                        {(style === 'clean' || style === 'clean-left') && (
-                            <PanelSectionRow>
-                                <SliderField
-                                    label={lang('barOpacity')}
-                                    description={lang('barOpacityDesc')}
-                                    value={appearance.barAlpha}
-                                    min={0}
-                                    max={100}
-                                    step={1}
-                                    showValue
-                                    valueSuffix="%"
-                                    resetValue={DEFAULT_APPEARANCE.barAlpha}
-                                    onChange={(v) => update({ barAlpha: v })}
-                                />
-                            </PanelSectionRow>
-                        )}
-                        <PanelSectionRow>
-                            <ToggleField
-                                label={lang('textShadow')}
-                                description={lang('textShadowDesc')}
-                                checked={appearance.textShadow}
-                                onChange={(v) => update({ textShadow: v })}
-                            />
-                        </PanelSectionRow>
-                        <PanelSectionRow>
-                            <SliderField
-                                label={lang('textSize')}
-                                description={lang('textSizeDesc')}
-                                value={appearance.textScale}
-                                min={75}
-                                max={150}
-                                step={5}
-                                showValue
-                                valueSuffix="%"
-                                resetValue={DEFAULT_APPEARANCE.textScale}
-                                onChange={(v) => update({ textScale: v })}
-                            />
-                        </PanelSectionRow>
-                        {style === 'default' && (
-                            <PanelSectionRow>
-                                <ToggleField
-                                    label={lang('bottomBorder')}
-                                    description={lang('bottomBorderDesc')}
-                                    checked={appearance.border}
-                                    onChange={(v) => update({ border: v })}
-                                />
-                            </PanelSectionRow>
-                        )}
-                        <PanelSectionRow>
-                            <ButtonItem
-                                layout="below"
-                                onClick={handleResetAppearance}
-                            >
-                                {lang('resetAppearance')}
-                            </ButtonItem>
-                        </PanelSectionRow>
-                    </>
-                )}
             </PanelSection>
         </>
     );
