@@ -144,7 +144,7 @@ export const QuickAccessView = () => {
                 <PanelSectionRow>
                     <DropdownItem
                         label={lang('hltbStyle')}
-                        description={lang('cleanDesc')}
+                        explainer={lang('cleanDesc')}
                         layout="below"
                         menuLabel={lang('hltbStyle')}
                         rgOptions={styleOptions.map((o) => ({
@@ -167,7 +167,7 @@ export const QuickAccessView = () => {
                 <PanelSectionRow>
                     <ToggleField
                         label={lang('toggleMainStat')}
-                        description={lang('toggleMainStatDesc')}
+                        explainer={lang('toggleMainStatDesc')}
                         checked={preferences.showMain}
                         onChange={() => toggleShowMain()}
                     />
@@ -175,7 +175,7 @@ export const QuickAccessView = () => {
                 <PanelSectionRow>
                     <ToggleField
                         label={lang('toggleMainPlusStat')}
-                        description={lang('toggleMainPlusStatDesc')}
+                        explainer={lang('toggleMainPlusStatDesc')}
                         checked={preferences.showMainPlus}
                         onChange={() => toggleShowMainPlus()}
                     />
@@ -183,7 +183,7 @@ export const QuickAccessView = () => {
                 <PanelSectionRow>
                     <ToggleField
                         label={lang('toggleCompletionistStat')}
-                        description={lang('toggleCompletionistStatDesc')}
+                        explainer={lang('toggleCompletionistStatDesc')}
                         checked={preferences.showComplete}
                         onChange={() => toggleShowComplete()}
                     />
@@ -191,7 +191,7 @@ export const QuickAccessView = () => {
                 <PanelSectionRow>
                     <ToggleField
                         label={lang('toggleAllPlayStylesStat')}
-                        description={lang('toggleAllPlayStylesStatDesc')}
+                        explainer={lang('toggleAllPlayStylesStatDesc')}
                         checked={preferences.showAllStyles}
                         onChange={() => toggleShowAllStyles()}
                     />
@@ -199,7 +199,7 @@ export const QuickAccessView = () => {
                 <PanelSectionRow>
                     <ToggleField
                         label={lang('toggleDetailsButton')}
-                        description={lang('toggleDetailsButtonDesc')}
+                        explainer={lang('toggleDetailsButtonDesc')}
                         checked={!hideDetails}
                         onChange={(checked) => {
                             setHideDetails(!checked);
@@ -210,7 +210,7 @@ export const QuickAccessView = () => {
                 <PanelSectionRow>
                     <ToggleField
                         label={lang('customizeAppearance')}
-                        description={lang('customizeAppearanceDesc')}
+                        explainer={lang('customizeAppearanceDesc')}
                         checked={appearance.custom}
                         onChange={(v) => update({ custom: v })}
                     />
@@ -255,7 +255,7 @@ export const QuickAccessView = () => {
                             <PanelSectionRow>
                                 <SliderField
                                     label={lang('barOpacity')}
-                                    description={lang('barOpacityDesc')}
+                                    explainer={lang('barOpacityDesc')}
                                     value={appearance.barAlpha}
                                     min={0}
                                     max={100}
@@ -270,7 +270,7 @@ export const QuickAccessView = () => {
                         <PanelSectionRow>
                             <ToggleField
                                 label={lang('textShadow')}
-                                description={lang('textShadowDesc')}
+                                explainer={lang('textShadowDesc')}
                                 checked={appearance.textShadow}
                                 onChange={(v) => update({ textShadow: v })}
                             />
@@ -278,7 +278,7 @@ export const QuickAccessView = () => {
                         <PanelSectionRow>
                             <SliderField
                                 label={lang('textSize')}
-                                description={lang('textSizeDesc')}
+                                explainer={lang('textSizeDesc')}
                                 value={appearance.textScale}
                                 min={75}
                                 max={150}
@@ -293,7 +293,7 @@ export const QuickAccessView = () => {
                             <PanelSectionRow>
                                 <ToggleField
                                     label={lang('bottomBorder')}
-                                    description={lang('bottomBorderDesc')}
+                                    explainer={lang('bottomBorderDesc')}
                                     checked={appearance.border}
                                     onChange={(v) => update({ border: v })}
                                 />
@@ -314,7 +314,7 @@ export const QuickAccessView = () => {
                 <PanelSectionRow>
                     <ToggleField
                         label={lang('showOnStore')}
-                        description={lang('showOnStoreDesc')}
+                        explainer={lang('showOnStoreDesc')}
                         checked={showOnStore}
                         onChange={(checked) => {
                             setShowOnStore(checked);
