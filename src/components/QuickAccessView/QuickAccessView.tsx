@@ -140,11 +140,12 @@ export const QuickAccessView = () => {
     };
     return (
         <>
-            <PanelSection>
+            <PanelSection title={lang('library')}>
                 <PanelSectionRow>
                     <DropdownItem
                         label={lang('hltbStyle')}
                         description={lang('cleanDesc')}
+                        layout="below"
                         menuLabel={lang('hltbStyle')}
                         rgOptions={styleOptions.map((o) => ({
                             data: o.data,
@@ -163,68 +164,6 @@ export const QuickAccessView = () => {
                         }}
                     />
                 </PanelSectionRow>
-                <PanelSectionRow>
-                    <ToggleField
-                        label={lang('hideViewDetails')}
-                        description={lang('hideViewDetailsDesc')}
-                        checked={hideDetails}
-                        onChange={(checked) => {
-                            setHideDetails(checked);
-                            updateCache(hideDetailsKey, checked);
-                        }}
-                    />
-                </PanelSectionRow>
-                <PanelSectionRow>
-                    <ToggleField
-                        label={lang('showOnStore')}
-                        description={lang('showOnStoreDesc')}
-                        checked={showOnStore}
-                        onChange={(checked) => {
-                            setShowOnStore(checked);
-                            updateCache(showOnStoreKey, checked);
-                        }}
-                    />
-                </PanelSectionRow>
-                {showOnStore && (
-                    <PanelSectionRow>
-                        <DropdownItem
-                            label={lang('storePlacement')}
-                            menuLabel={lang('storePlacement')}
-                            layout="below"
-                            rgOptions={storePlacements.map((data) => ({
-                                data,
-                                label: lang(data),
-                            }))}
-                            selectedOption={
-                                storePlacement ?? defaultStorePlacement
-                            }
-                            onChange={({ data }: { data: StorePlacement }) => {
-                                setStorePlacement(data);
-                                updateCache(storePlacementKey, data);
-                            }}
-                        />
-                    </PanelSectionRow>
-                )}
-                {showOnStore && storePlacement === 'floating' && (
-                    <PanelSectionRow>
-                        <DropdownItem
-                            label={lang('storePosition')}
-                            menuLabel={lang('storePosition')}
-                            layout="below"
-                            rgOptions={storePositions.map((data) => ({
-                                data,
-                                label: lang(data),
-                            }))}
-                            selectedOption={
-                                storePosition ?? defaultStorePosition
-                            }
-                            onChange={({ data }: { data: StorePosition }) => {
-                                setStorePosition(data);
-                                updateCache(storePositionKey, data);
-                            }}
-                        />
-                    </PanelSectionRow>
-                )}
                 <PanelSectionRow>
                     <ToggleField
                         label={lang('toggleMainStat')}
@@ -258,12 +197,16 @@ export const QuickAccessView = () => {
                     />
                 </PanelSectionRow>
                 <PanelSectionRow>
-                    <ButtonItem layout="below" onClick={handleClearCache}>
-                        {lang('clearCache')}
-                    </ButtonItem>
+                    <ToggleField
+                        label={lang('toggleDetailsButton')}
+                        description={lang('toggleDetailsButtonDesc')}
+                        checked={!hideDetails}
+                        onChange={(checked) => {
+                            setHideDetails(!checked);
+                            updateCache(hideDetailsKey, !checked);
+                        }}
+                    />
                 </PanelSectionRow>
-            </PanelSection>
-            <PanelSection title={lang('appearance')}>
                 <PanelSectionRow>
                     <ToggleField
                         label={lang('customizeAppearance')}
@@ -366,6 +309,66 @@ export const QuickAccessView = () => {
                         </PanelSectionRow>
                     </>
                 )}
+            </PanelSection>
+            <PanelSection title={lang('store')}>
+                <PanelSectionRow>
+                    <ToggleField
+                        label={lang('showOnStore')}
+                        description={lang('showOnStoreDesc')}
+                        checked={showOnStore}
+                        onChange={(checked) => {
+                            setShowOnStore(checked);
+                            updateCache(showOnStoreKey, checked);
+                        }}
+                    />
+                </PanelSectionRow>
+                {showOnStore && (
+                    <PanelSectionRow>
+                        <DropdownItem
+                            label={lang('storePlacement')}
+                            menuLabel={lang('storePlacement')}
+                            layout="below"
+                            rgOptions={storePlacements.map((data) => ({
+                                data,
+                                label: lang(data),
+                            }))}
+                            selectedOption={
+                                storePlacement ?? defaultStorePlacement
+                            }
+                            onChange={({ data }: { data: StorePlacement }) => {
+                                setStorePlacement(data);
+                                updateCache(storePlacementKey, data);
+                            }}
+                        />
+                    </PanelSectionRow>
+                )}
+                {showOnStore && storePlacement === 'floating' && (
+                    <PanelSectionRow>
+                        <DropdownItem
+                            label={lang('storePosition')}
+                            menuLabel={lang('storePosition')}
+                            layout="below"
+                            rgOptions={storePositions.map((data) => ({
+                                data,
+                                label: lang(data),
+                            }))}
+                            selectedOption={
+                                storePosition ?? defaultStorePosition
+                            }
+                            onChange={({ data }: { data: StorePosition }) => {
+                                setStorePosition(data);
+                                updateCache(storePositionKey, data);
+                            }}
+                        />
+                    </PanelSectionRow>
+                )}
+            </PanelSection>
+            <PanelSection title={lang('misc')}>
+                <PanelSectionRow>
+                    <ButtonItem layout="below" onClick={handleClearCache}>
+                        {lang('clearCache')}
+                    </ButtonItem>
+                </PanelSectionRow>
             </PanelSection>
         </>
     );
