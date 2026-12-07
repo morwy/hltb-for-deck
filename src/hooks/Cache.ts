@@ -1,11 +1,20 @@
 import localforage from 'localforage';
 import { Appearance, normalizeAppearance } from '../appearance';
-import { HLTBBackgroundStyle, HLTBStyle } from './useStyle';
+import type { HLTBBackgroundStyle } from './useStyle';
 import { HLTBStats } from './GameInfoData';
 import { StatPreferences } from './useStatPreferences';
 
 const database = 'hltb-for-deck';
 export const styleKey = 'hltb-style';
+export const cleanPositions = ['bottom', 'left', 'right'] as const;
+export interface LibraryStylePreferences {
+    style: 'default' | 'clean';
+    position: typeof cleanPositions[number];
+}
+export const defaultLibraryStyle: LibraryStylePreferences = {
+    style: 'default',
+    position: 'bottom',
+};
 export const backgroundStyleKey = 'hltb-background-style';
 export const hideDetailsKey = 'hltb-hide-details';
 export const statPreferencesKey = 'hltb-stat-preferences';
@@ -177,18 +186,29 @@ export async function setShowHide(appId: string) {
     }
 }
 
-export async function getStyle(): Promise<HLTBStyle> {
-    const hltbStyle = await localforage.getItem<unknown>(styleKey);
-    if (
-        hltbStyle === 'default' ||
-        hltbStyle === 'clean' ||
-        hltbStyle === 'clean-left' ||
-        hltbStyle === 'clean-default'
-    ) {
-        return hltbStyle;
+export async function getStyle(): Promise<LibraryStylePreferences> {
+    const saved = await getCache<unknown>(styleKey);
+    if (isRecord(saved)) {
+        return {
+            style: saved.style === 'clean' ? 'clean' : 'default',
+            position:
+                cleanPositions.find(
+                    (position) => position === saved.position
+                ) ?? defaultLibraryStyle.position,
+        };
     }
 
-    return 'default';
+    // Older versions encoded both the style and its position in one string.
+    switch (saved) {
+        case 'clean':
+            return { style: 'clean', position: 'right' };
+        case 'clean-left':
+            return { style: 'clean', position: 'left' };
+        case 'clean-default':
+            return { style: 'clean', position: 'bottom' };
+        default:
+            return defaultLibraryStyle;
+    }
 }
 
 export async function getBackgroundStyle(): Promise<HLTBBackgroundStyle> {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
     backgroundStyleKey,
+    defaultLibraryStyle,
     getBackgroundStyle,
     getPreference,
     getShowOnStore,
@@ -10,29 +11,19 @@ import {
     styleKey,
     subscribeCache,
 } from './Cache';
-
-export type HLTBStyle =
-    | 'default'
-    | 'clean'
-    | 'clean-left'
-    | 'clean-default'
-    | null;
+import type { LibraryStylePreferences } from './Cache';
 
 export type HLTBBackgroundStyle = 'default' | 'blur';
 
-export function isCleanStyle(style: HLTBStyle): boolean {
-    return (
-        style === 'clean' || style === 'clean-left' || style === 'clean-default'
-    );
-}
-
 export const useStyle = () => {
-    const [style, setStyle] = useState<HLTBStyle>(null);
+    const [style, setStyle] = useState<LibraryStylePreferences | null>(null);
     useEffect(() => {
         let mounted = true;
+        let readSequence = 0;
         const read = async () => {
-            const next = await getStyle();
-            if (mounted) setStyle(next);
+            const sequence = ++readSequence;
+            const next = await getStyle().catch(() => defaultLibraryStyle);
+            if (mounted && sequence === readSequence) setStyle(next);
         };
         read();
         const unsubscribe = subscribeCache(styleKey, read);
