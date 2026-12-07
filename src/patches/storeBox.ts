@@ -1,7 +1,7 @@
 // These functions don't run in the plugin. StorePatch sends their source to the
 // Steam store page with Runtime.evaluate, so each one must be self-contained:
-// no imports, no outside variables, no helpers. Data only comes in as JSON and
-// is only written with textContent.
+// no imports or outside variables. The caller passes the URL parser alongside
+// the JSON payload so delayed placements can also check the live Steam app ID.
 
 import type { StorePlacement, StorePosition } from '../hooks/Cache';
 
@@ -14,6 +14,7 @@ export interface StoreBoxRow {
 
 export interface StoreBoxPayload {
     id: string;
+    appId: number;
     detailsBinding: string;
     placement: StorePlacement;
     position: StorePosition;
@@ -22,7 +23,17 @@ export interface StoreBoxPayload {
     viewDetails: { label: string; gameId: number } | null;
 }
 
-export function showStoreBox(payload: StoreBoxPayload) {
+export function showStoreBox(
+    payload: StoreBoxPayload,
+    parseStoreAppId: (url: string) => number | null
+) {
+    function isCurrentGame() {
+        return parseStoreAppId(window.location.href) === payload.appId;
+    }
+
+    if (!isCurrentGame()) {
+        return;
+    }
     var existing = document.getElementById(payload.id) as StoreBoxHost | null;
     existing?.cancelPlacementWait?.();
     existing?.remove();
@@ -73,7 +84,9 @@ export function showStoreBox(payload: StoreBoxPayload) {
         button.className = 'hltb-details-btn';
         button.textContent = details.label;
         button.addEventListener('click', function () {
-            openHltbGamePage(gameId);
+            if (isCurrentGame()) {
+                openHltbGamePage(gameId);
+            }
         });
         if (inline) {
             // Steam can discover the real button through the light DOM.
@@ -114,25 +127,27 @@ export function showStoreBox(payload: StoreBoxPayload) {
         // Keep the pending host addressable so disabling the plugin cancels the wait.
         host.hidden = true;
         document.body.appendChild(host);
-        var observer = new MutationObserver(function () {
-            var target = document.querySelector(summarySelector);
-            if (target) {
-                host.cancelPlacementWait?.();
-                target.before(host);
-                host.hidden = false;
-            }
-        });
-        var timeout = window.setTimeout(function () {
+        var finishPlacement = function (target: Element | null) {
             host.cancelPlacementWait?.();
-            var fallback = document.querySelector(
-                '#game_area_purchase, .game_area_purchase'
-            );
-            if (fallback) {
-                fallback.before(host);
+            if (target && isCurrentGame()) {
+                target.before(host);
                 host.hidden = false;
             } else {
                 host.remove();
             }
+        };
+        var observer = new MutationObserver(function () {
+            var target = document.querySelector(summarySelector);
+            if (target) {
+                finishPlacement(target);
+            }
+        });
+        var timeout = window.setTimeout(function () {
+            finishPlacement(
+                document.querySelector(
+                    '#game_area_purchase, .game_area_purchase'
+                )
+            );
         }, 5000);
         host.cancelPlacementWait = function () {
             observer.disconnect();
@@ -175,7 +190,10 @@ export function showStoreBox(payload: StoreBoxPayload) {
     container.appendChild(host);
 }
 
-export function removeStoreBox(id: string) {
+export function removeStoreBox(id: string, storeOrigin: string) {
+    if (window.location.origin !== storeOrigin) {
+        return;
+    }
     var existing = document.getElementById(id) as StoreBoxHost | null;
     existing?.cancelPlacementWait?.();
     existing?.remove();
