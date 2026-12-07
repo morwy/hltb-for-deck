@@ -166,6 +166,17 @@ export const STORE_BAR_CSS = `
     width: max-content;
 }
 
+:host([data-hltb-inline]) {
+    display: block !important;
+    box-sizing: border-box;
+    width: 100% !important;
+    margin: 8px 0 !important;
+}
+
+:host([data-hltb-inline][hidden]) {
+    display: none !important;
+}
+
 .hltb-store {
     background: #141e2a;
     color: #acb2b8;
@@ -193,6 +204,10 @@ export const STORE_BAR_CSS = `
     padding: 5px 0;
 }
 
+:host([data-hltb-inline]) .hltb-store-body {
+    align-items: flex-start;
+}
+
 .hltb-store ul {
     display: grid;
     grid-auto-flow: column;
@@ -202,6 +217,10 @@ export const STORE_BAR_CSS = `
     padding: 0;
     gap: 8px;
     min-width: 0;
+}
+
+:host([data-hltb-inline]) ul {
+    column-gap: 16px;
 }
 
 .hltb-store p {
@@ -215,29 +234,31 @@ export const STORE_BAR_CSS = `
     font-weight: 700;
 }
 
-.hltb-details-btn {
-    max-width: 100%;
-    padding: 6px 12px;
-    border: 0;
-    border-radius: 2px;
-    background: #1a9fff;
-    color: #f1f2f3;
-    box-shadow: 0 3px 6px #00000052;
-    font: inherit;
-    overflow-wrap: anywhere;
-    cursor: pointer;
+.hltb-details-btn,
+::slotted(.hltb-details-btn) {
+    max-width: 100% !important;
+    padding: 6px 12px !important;
+    border: 0 !important;
+    border-radius: 2px !important;
+    background: #1a9fff !important;
+    color: #f1f2f3 !important;
+    box-shadow: 0 3px 6px #00000052 !important;
+    font: inherit !important;
+    overflow-wrap: anywhere !important;
+    cursor: pointer !important;
 }
 
-.hltb-details-btn:hover {
-    background: #00bbff;
+.hltb-details-btn:hover,
+::slotted(.hltb-details-btn:hover) {
+    background: #00bbff !important;
 }
 
 .hltb-details-btn:focus-visible,
-.hltb-details-btn.gpfocus {
-    background: white;
-    color: black;
-    border-radius: 0;
-    outline: 2px solid white;
-    outline-offset: 2px;
+.hltb-details-btn.gpfocus,
+::slotted(.hltb-details-btn:focus-visible),
+::slotted(.hltb-details-btn.gpfocus) {
+    background: white !important;
+    color: black !important;
+    border-radius: 0 !important;
 }
 `;

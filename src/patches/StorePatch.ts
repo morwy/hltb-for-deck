@@ -14,10 +14,12 @@ import {
     getPreference,
     getShowOnStore,
     getStatPreferences,
+    getStorePlacement,
     getStorePosition,
     hideDetailsKey,
     showOnStoreKey,
     statPreferencesKey,
+    storePlacementKey,
     storePositionKey,
     subscribeCache,
 } from '../hooks/Cache';
@@ -38,9 +40,14 @@ import {
 } from './storeBox';
 
 const STORE_ROUTE = '/steamweb';
-const DEBUGGER_TABS_URL = 'http://localhost:8080/json';
-const STORE_URL_PREFIX = 'https://store.steampowered.com/';
+const DEBUGGER_PORT = 8080;
+const DEBUGGER_TABS_URL = `http://localhost:${DEBUGGER_PORT}/json`;
+const DEBUGGER_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+const STORE_ORIGIN = 'https://store.steampowered.com';
 const STORE_BOX_ID = 'hltb-for-deck-store';
+const REMOVE_STORE_BOX = `(${removeStoreBox})(${JSON.stringify(
+    STORE_BOX_ID
+)}, ${JSON.stringify(STORE_ORIGIN)})`;
 const DETAILS_BUTTON_BINDING = 'hltbForDeckOpenDetails';
 // Steam can jump to the store front page right after opening the store,
 // so give the tab a moment before reading its URL.
@@ -94,10 +101,18 @@ function findRouterHistory(): RouterHistory | null {
     }
 }
 
-function isDebuggerTab(tab: any): tab is DebuggerTab {
+function isStoreDebuggerTab(tab: any): tab is DebuggerTab {
     return (
-        typeof tab?.url === 'string' &&
-        typeof tab?.webSocketDebuggerUrl === 'string'
+        tab?.type === 'page' &&
+        typeof tab.id === 'string' &&
+        /^[\w-]+$/.test(tab.id) &&
+        typeof tab.url === 'string' &&
+        tab.url.startsWith(`${STORE_ORIGIN}/`) &&
+        DEBUGGER_HOSTS.some(
+            (host) =>
+                tab.webSocketDebuggerUrl ===
+                `ws://${host}:${DEBUGGER_PORT}/devtools/page/${tab.id}`
+        )
     );
 }
 
@@ -142,9 +157,10 @@ async function buildStoreBoxPayload(
         return null;
     }
 
-    const [preferences, hideDetails, position] = await Promise.all([
+    const [preferences, hideDetails, placement, position] = await Promise.all([
         getStatPreferences(),
         getPreference(),
+        getStorePlacement(),
         getStorePosition(),
     ]);
     const hours = translate('hours');
@@ -184,7 +200,9 @@ async function buildStoreBoxPayload(
 
     return {
         id: STORE_BOX_ID,
+        appId,
         detailsBinding: DETAILS_BUTTON_BINDING,
+        placement,
         position,
         css: STORE_BAR_CSS,
         rows,
@@ -206,7 +224,8 @@ class StoreSession {
     private retryDelayMs = INITIAL_CONNECT_DELAY_MS;
     private disposed = false;
     private messageId = 0;
-    private pageUrl = '';
+    private mainFrameId: string | null = null;
+    private appId: number | null = null;
     // Bumped on every navigation, store box update and dispose. A slow HLTB
     // lookup checks it, so it never updates the store box for a page you left.
     private latestStoreBoxUpdateId = 0;
@@ -219,6 +238,7 @@ class StoreSession {
         const scheduleUpdate = () => this.scheduleStoreBoxUpdate();
         this.unsubscribers.push(
             subscribeCache(statPreferencesKey, scheduleUpdate),
+            subscribeCache(storePlacementKey, scheduleUpdate),
             subscribeCache(storePositionKey, scheduleUpdate),
             subscribeCache(hideDetailsKey, scheduleUpdate)
         );
@@ -249,10 +269,7 @@ class StoreSession {
             socket.onmessage = null;
             socket.onclose = null;
             if (socket.readyState === WebSocket.OPEN) {
-                this.evaluateOn(
-                    socket,
-                    `(${removeStoreBox})(${JSON.stringify(STORE_BOX_ID)})`
-                );
+                this.evaluateOn(socket, REMOVE_STORE_BOX);
             }
             socket.close();
         }
@@ -304,10 +321,7 @@ class StoreSession {
         }
 
         const storeTab = Array.isArray(tabs)
-            ? tabs.find(
-                  (tab): tab is DebuggerTab =>
-                      isDebuggerTab(tab) && tab.url.startsWith(STORE_URL_PREFIX)
-              )
+            ? tabs.find(isStoreDebuggerTab)
             : undefined;
         if (!storeTab) {
             this.retry('no store tab');
@@ -321,18 +335,20 @@ class StoreSession {
             this.retry(`could not open store tab connection (${error})`);
             return;
         }
-        this.pageUrl = storeTab.url;
         this.socket = socket;
         socket.onopen = () => {
             this.retryDelayMs = INITIAL_CONNECT_DELAY_MS;
             this.send('Page.enable');
-            void this.updateStoreBox();
+            this.send('Page.getFrameTree');
         };
         socket.onmessage = (event) => this.handleMessage(event.data);
         // Also fires when the connection fails, after onerror.
         socket.onclose = () => {
             if (this.socket === socket) {
                 this.socket = null;
+                this.mainFrameId = null;
+                this.appId = null;
+                this.latestStoreBoxUpdateId++;
                 this.retry('store tab connection closed');
             }
         };
@@ -350,13 +366,38 @@ class StoreSession {
             return;
         }
 
+        // The frame tree identifies the current document when we first attach.
+        // Later full navigations refresh the box on Page.loadEventFired.
+        const initialFrame = message?.result?.frameTree?.frame;
+        if (initialFrame || message?.method === 'Page.frameNavigated') {
+            const frame = initialFrame ?? message.params?.frame;
+            if (!frame?.parentId && typeof frame?.url === 'string') {
+                this.mainFrameId = frame.id;
+                this.appId = parseStoreAppId(frame.url);
+                this.latestStoreBoxUpdateId++;
+                if (initialFrame) {
+                    void this.updateStoreBox();
+                }
+            }
+            return;
+        }
+
         switch (message?.method) {
-            case 'Page.frameNavigated': {
-                const frame = message.params?.frame;
-                // Main frame only; iframes have a parent.
-                if (!frame?.parentId && typeof frame?.url === 'string') {
-                    this.pageUrl = frame.url;
-                    this.latestStoreBoxUpdateId++;
+            case 'Page.navigatedWithinDocument': {
+                const navigation = message.params;
+                if (
+                    navigation?.frameId !== this.mainFrameId ||
+                    typeof navigation?.url !== 'string'
+                ) {
+                    break;
+                }
+                const appId = parseStoreAppId(navigation.url);
+                if (appId !== this.appId) {
+                    this.appId = appId;
+                    if (appId !== null) {
+                        this.evaluate(REMOVE_STORE_BOX);
+                    }
+                    void this.updateStoreBox();
                 }
                 break;
             }
@@ -366,7 +407,10 @@ class StoreSession {
             // Chrome debugger event: the store page called our Details button
             // function, so open the game on HLTB.
             case 'Runtime.bindingCalled':
-                if (message.params?.name === DETAILS_BUTTON_BINDING) {
+                if (
+                    this.appId !== null &&
+                    message.params?.name === DETAILS_BUTTON_BINDING
+                ) {
                     openHltbGamePage(message.params.payload);
                 }
                 break;
@@ -382,7 +426,7 @@ class StoreSession {
 
     private async updateStoreBox() {
         const storeBoxUpdateId = ++this.latestStoreBoxUpdateId;
-        const appId = parseStoreAppId(this.pageUrl);
+        const appId = this.appId;
         let payload: StoreBoxPayload | null = null;
         if (appId !== null) {
             try {
@@ -409,8 +453,10 @@ class StoreSession {
 
         this.evaluate(
             payload
-                ? `(${showStoreBox})(${JSON.stringify(payload)})`
-                : `(${removeStoreBox})(${JSON.stringify(STORE_BOX_ID)})`
+                ? `(${showStoreBox})(${JSON.stringify(
+                      payload
+                  )}, ${parseStoreAppId})`
+                : REMOVE_STORE_BOX
         );
     }
 

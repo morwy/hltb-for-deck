@@ -11,11 +11,16 @@ import { useEffect, useState } from 'react';
 import {
     backgroundStyleKey,
     clearCache,
+    defaultStorePlacement,
     defaultStorePosition,
+    getStorePlacement,
     getStorePosition,
     hideDetailsKey,
     showOnStoreKey,
     statPreferencesKey,
+    StorePlacement,
+    storePlacementKey,
+    storePlacements,
     StorePosition,
     storePositionKey,
     storePositions,
@@ -74,14 +79,21 @@ export const QuickAccessView = () => {
 
     const preferences = useStatPreferences();
 
+    const [storePlacement, setStorePlacement] = useState<StorePlacement | null>(
+        null
+    );
     const [storePosition, setStorePosition] = useState<StorePosition | null>(
         null
     );
     useEffect(() => {
         let mounted = true;
-        getStorePosition().then((saved) => {
-            if (mounted) setStorePosition((current) => current ?? saved);
-        });
+        Promise.all([getStorePlacement(), getStorePosition()]).then(
+            ([placement, position]) => {
+                if (!mounted) return;
+                setStorePlacement((current) => current ?? placement);
+                setStorePosition((current) => current ?? position);
+            }
+        );
         return () => {
             mounted = false;
         };
@@ -174,6 +186,26 @@ export const QuickAccessView = () => {
                     />
                 </PanelSectionRow>
                 {showOnStore && (
+                    <PanelSectionRow>
+                        <DropdownItem
+                            label={lang('storePlacement')}
+                            menuLabel={lang('storePlacement')}
+                            layout="below"
+                            rgOptions={storePlacements.map((data) => ({
+                                data,
+                                label: lang(data),
+                            }))}
+                            selectedOption={
+                                storePlacement ?? defaultStorePlacement
+                            }
+                            onChange={({ data }: { data: StorePlacement }) => {
+                                setStorePlacement(data);
+                                updateCache(storePlacementKey, data);
+                            }}
+                        />
+                    </PanelSectionRow>
+                )}
+                {showOnStore && storePlacement === 'floating' && (
                     <PanelSectionRow>
                         <DropdownItem
                             label={lang('storePosition')}
