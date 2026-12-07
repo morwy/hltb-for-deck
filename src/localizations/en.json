@@ -12,7 +12,7 @@
     "cleanPositionDesc": "Bottom places a full-width bar above the Play button. Left and Right show the stats in a vertical column on that side of the game artwork.",
     "library": "Library",
     "customizeAppearance": "Customize appearance",
-    "customizeAppearanceDesc": "Enable custom colors, opacity and text size for the HLTB bar",
+    "customizeAppearanceDesc": "Adjust text size and shadow in both styles. In Default, you can show or hide the bottom border. In Clean Gameview, you can blur the background in any position and adjust its opacity on the left or right.",
     "barOpacity": "Background opacity",
     "barOpacityDesc": "Darkens the bar so stats stay readable over bright hero art",
     "textShadow": "Text shadow",

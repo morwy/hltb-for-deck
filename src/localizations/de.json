@@ -12,7 +12,7 @@
     "cleanPositionDesc": "Unten zeigt die Leiste über die volle Breite oberhalb der Spielen-Schaltfläche. Links und Rechts zeigen die Statistiken als Spalte am jeweiligen Rand des Spielbilds.",
     "library": "Bibliothek",
     "customizeAppearance": "Darstellung anpassen",
-    "customizeAppearanceDesc": "Eigene Farben, Deckkraft und Textgröße für die HLTB-Leiste verwenden",
+    "customizeAppearanceDesc": "Textgröße und Textschatten lassen sich in beiden Stilen anpassen. Im Standardstil kannst du die untere Trennlinie ein- oder ausblenden. Bei Clean Gameview kannst du den Hintergrund in jeder Position weichzeichnen und seine Deckkraft für die linke oder rechte Position anpassen.",
     "barOpacity": "Hintergrund-Deckkraft",
     "barOpacityDesc": "Verdunkelt die Leiste, damit die Statistik auch vor hellen Hintergrundbildern lesbar bleibt",
     "textShadow": "Textschatten",

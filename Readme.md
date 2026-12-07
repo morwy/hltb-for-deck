@@ -25,7 +25,7 @@ In the Quick Access Menu, choose which playtime stats appear in the library and 
 
 - **Style** lets you choose Default or Clean Gameview. Use Clean Gameview with the matching CSS Loader theme.
 - **Position** appears for Clean Gameview. Bottom places the bar above Play. Left and Right show the stats in a vertical column on that side of the game artwork.
-- **Customize appearance**: Enable custom colors, opacity and text size for the HLTB bar
+- **Customize appearance** lets you adjust text size and shadow in both styles and opens the options for the selected style.
 - **Background style** offers Default or Blur for Clean Gameview.
 - **Background opacity** adjusts the backdrop behind the stats in the Left and Right positions.
 - **Text shadow**: Adds a shadow behind the stats for extra contrast
