@@ -115,46 +115,48 @@ export function showStoreBox(
                 : '{"focusable":true}'
         );
 
-        var summarySelector =
-            '#summaryBarTop, [data-featuretarget="summary-bar-top"]';
-        var summary = document.querySelector(summarySelector);
-        if (summary) {
-            summary.before(host);
-            return;
-        }
-
-        // Game Mode can mount the summary after the Store's load event.
-        // Keep the pending host addressable so disabling the plugin cancels the wait.
-        host.hidden = true;
-        document.body.appendChild(host);
-        var finishPlacement = function (target: Element | null) {
-            host.cancelPlacementWait?.();
-            if (target && isCurrentGame()) {
-                target.before(host);
-                host.hidden = false;
-            } else {
-                host.remove();
-            }
-        };
-        var observer = new MutationObserver(function () {
-            var target = document.querySelector(summarySelector);
-            if (target) {
-                finishPlacement(target);
-            }
-        });
-        var timeout = window.setTimeout(function () {
-            finishPlacement(
+        var findPlacementTarget = function () {
+            return (
+                document.querySelector(
+                    '#summaryBarTop, [data-featuretarget="summary-bar-top"]'
+                ) ??
                 document.querySelector(
                     '#game_area_purchase, .game_area_purchase'
                 )
             );
-        }, 5000);
+        };
+        var target = findPlacementTarget();
+        if (target) {
+            target.before(host);
+            return;
+        }
+
+        // Game Mode can mount both sections after the Store's load event.
+        // Keep the pending host addressable so disabling the plugin cancels the wait.
+        host.hidden = true;
+        document.body.appendChild(host);
+        var observer = new MutationObserver(function () {
+            if (!host.isConnected || !isCurrentGame()) {
+                host.cancelPlacementWait?.();
+                host.remove();
+                return;
+            }
+
+            var target = findPlacementTarget();
+            if (target) {
+                host.cancelPlacementWait?.();
+                target.before(host);
+                host.hidden = false;
+            }
+        });
         host.cancelPlacementWait = function () {
             observer.disconnect();
-            window.clearTimeout(timeout);
             delete host.cancelPlacementWait;
         };
-        observer.observe(document.body, { childList: true, subtree: true });
+        observer.observe(document.documentElement, {
+            childList: true,
+            subtree: true,
+        });
         return;
     }
 
