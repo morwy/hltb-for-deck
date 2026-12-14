@@ -691,19 +691,24 @@ async function findMatchingGame(
 
     // Search by appId first
     if (typeof appId === 'number') {
+        let alternateMatch: GameData | undefined;
         for (const item of searchResults.data) {
             const gameData = await fetchGameData(item.game_id);
             if (gameData === null) {
-                // Error already logged (we should return here, not continue)
-                return null;
+                return alternateMatch ?? null;
             }
 
             if (gameData.profile_steam === appId) {
                 return gameData;
             }
 
+            // A later result may list this edition as its primary Steam ID.
+            if (!alternateMatch && gameData.profile_steam_alt === appId) {
+                alternateMatch = gameData;
+            }
             gameDataCache.set(item.game_id, gameData);
         }
+        if (alternateMatch) return alternateMatch;
     }
 
     // Search by app name if not found by appId
@@ -715,9 +720,14 @@ async function findMatchingGame(
 
     // Allow small spelling differences only when HLTB has no conflicting Steam ID.
     const closeMatches = searchResults.data
-        .filter(
-            (item) => (gameDataCache.get(item.game_id)?.profile_steam ?? 0) <= 0
-        )
+        .filter((item) => {
+            const game = gameDataCache.get(item.game_id);
+            const alternateId = game?.profile_steam_alt;
+            return (
+                (game?.profile_steam ?? 0) <= 0 &&
+                !(typeof alternateId === 'number' && alternateId > 0)
+            );
+        })
         .map((item) => ({
             item,
             distance: titleMatchDistance(appName, item.game_name),

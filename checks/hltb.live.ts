@@ -50,9 +50,11 @@ jest.mock('localforage', () => {
 
 import { fetchHltbGameStats } from '../src/hooks/HltbApi';
 
-test('loads Portal 2 stats from the live HLTB API', async () => {
+beforeAll(() => {
     Object.defineProperty(globalThis, 'DOMParser', { value: DOMParser });
+});
 
+test('loads Portal 2 stats from the live HLTB API', async () => {
     const stats = await fetchHltbGameStats('Portal 2', 620);
     expect(stats?.gameId).toBe(7231);
 
@@ -65,4 +67,12 @@ test('loads Portal 2 stats from the live HLTB API', async () => {
         expect(Number.isFinite(Number(value))).toBe(true);
         expect(Number(value)).toBeGreaterThan(0);
     }
+}, 60_000);
+
+test('matches Director’s Cut by its alternate Steam app ID', async () => {
+    const stats = await fetchHltbGameStats(
+        "Broken Sword: Director's Cut",
+        57640
+    );
+    expect(stats?.gameId).toBe(1338);
 }, 60_000);

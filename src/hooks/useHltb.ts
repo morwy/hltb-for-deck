@@ -3,9 +3,7 @@ import { HLTBStats } from './GameInfoData';
 import { getCache, updateCache } from './Cache';
 import { fetchHltbGameStats } from './HltbApi';
 
-// This number should be incremented whenever it is needed
-// to forcefully invalidate cache, so that the user doesn't
-// have to manually clear it.
+// Version 2 uses stricter game matching when it refreshes older stats.
 const statsVersion = 2;
 const pendingLookups = new Map<number, Promise<HLTBStats | null>>();
 
@@ -17,13 +15,16 @@ function getCachedGameId(cache: HLTBStats | null) {
     return !cache || hasVersionChanged(cache) ? undefined : cache?.gameId;
 }
 
-// update cache after 12 hours or if the version number is different
 function needCacheUpdate(cache: HLTBStats) {
     const now = new Date();
     const durationMs = Math.abs(cache.lastUpdatedAt.getTime() - now.getTime());
 
     const hoursBetweenDates = durationMs / (60 * 60 * 1000);
-    return hoursBetweenDates > 12 || hasVersionChanged(cache);
+    // Version 1 stats can be displayed until their regular refresh is due.
+    return (
+        hoursBetweenDates > 12 ||
+        (cache.version !== 1 && hasVersionChanged(cache))
+    );
 }
 
 // Returns cached stats while they're fresh, otherwise fetches and caches them.
