@@ -12,10 +12,7 @@ import {
     SearchResults,
 } from './GameInfoData';
 
-// Keep one browser-like user agent for the related HLTB auth/search requests.
-// Related Python API fix: https://github.com/ScrappyCocco/HowLongToBeat-PythonAPI/pull/53
-// We could randomize it later if we still reuse the same value consistently.
-const USER_AGENT =
+const STEAM_STORE_USER_AGENT =
     'Chrome: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.113 Safari/537.36';
 const DEFAULT_SEARCH_URL = '/api/search/site';
 
@@ -30,11 +27,11 @@ let searchAuth: SearchAuth | null = null;
 let bootstrapCacheLoaded = false;
 
 function getBaseHeaders() {
+    // Let Decky identify itself consistently for all HLTB requests.
     return {
         'Content-Type': 'application/json',
         Origin: 'https://howlongtobeat.com',
         Referer: 'https://howlongtobeat.com/',
-        'User-Agent': USER_AGENT,
     };
 }
 
@@ -562,7 +559,7 @@ export async function fetchSteamAppDetails(
             {
                 method: 'GET',
                 headers: {
-                    'User-Agent': USER_AGENT,
+                    'User-Agent': STEAM_STORE_USER_AGENT,
                 },
             }
         );
