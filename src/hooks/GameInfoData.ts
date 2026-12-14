@@ -23,6 +23,7 @@ export interface GameData {
     comp_all: number;
     game_id: number;
     profile_steam: number;
+    profile_steam_alt?: number;
 }
 
 export interface HLTBGameStats {
