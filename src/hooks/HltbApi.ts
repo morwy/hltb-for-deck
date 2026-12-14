@@ -12,8 +12,6 @@ import {
     SearchResults,
 } from './GameInfoData';
 
-const STEAM_STORE_USER_AGENT =
-    'Chrome: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.113 Safari/537.36';
 const DEFAULT_SEARCH_URL = '/api/search/site';
 
 interface SearchAuth {
@@ -555,13 +553,7 @@ export async function fetchSteamAppDetails(
 ): Promise<SteamAppDetails | null> {
     try {
         const response = await fetchNoCors(
-            `https://store.steampowered.com/api/appdetails?appids=${appId}&l=en`,
-            {
-                method: 'GET',
-                headers: {
-                    'User-Agent': STEAM_STORE_USER_AGENT,
-                },
-            }
+            `https://store.steampowered.com/api/appdetails?appids=${appId}&l=en`
         );
 
         if (response.status !== 200) {
