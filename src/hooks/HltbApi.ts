@@ -12,11 +12,6 @@ import {
     SearchResults,
 } from './GameInfoData';
 
-// Keep one browser-like user agent for the related HLTB auth/search requests.
-// Related Python API fix: https://github.com/ScrappyCocco/HowLongToBeat-PythonAPI/pull/53
-// We could randomize it later if we still reuse the same value consistently.
-const USER_AGENT =
-    'Chrome: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.113 Safari/537.36';
 const DEFAULT_SEARCH_URL = '/api/search/site';
 
 interface SearchAuth {
@@ -30,11 +25,11 @@ let searchAuth: SearchAuth | null = null;
 let bootstrapCacheLoaded = false;
 
 function getBaseHeaders() {
+    // Let Decky identify itself consistently for all HLTB requests.
     return {
         'Content-Type': 'application/json',
         Origin: 'https://howlongtobeat.com',
         Referer: 'https://howlongtobeat.com/',
-        'User-Agent': USER_AGENT,
     };
 }
 
@@ -558,13 +553,7 @@ export async function fetchSteamAppDetails(
 ): Promise<SteamAppDetails | null> {
     try {
         const response = await fetchNoCors(
-            `https://store.steampowered.com/api/appdetails?appids=${appId}&l=en`,
-            {
-                method: 'GET',
-                headers: {
-                    'User-Agent': USER_AGENT,
-                },
-            }
+            `https://store.steampowered.com/api/appdetails?appids=${appId}&l=en`
         );
 
         if (response.status !== 200) {
@@ -691,19 +680,24 @@ async function findMatchingGame(
 
     // Search by appId first
     if (typeof appId === 'number') {
+        let alternateMatch: GameData | undefined;
         for (const item of searchResults.data) {
             const gameData = await fetchGameData(item.game_id);
             if (gameData === null) {
-                // Error already logged (we should return here, not continue)
-                return null;
+                return alternateMatch ?? null;
             }
 
             if (gameData.profile_steam === appId) {
                 return gameData;
             }
 
+            // A later result may list this edition as its primary Steam ID.
+            if (!alternateMatch && gameData.profile_steam_alt === appId) {
+                alternateMatch = gameData;
+            }
             gameDataCache.set(item.game_id, gameData);
         }
+        if (alternateMatch) return alternateMatch;
     }
 
     // Search by app name if not found by appId
@@ -715,9 +709,14 @@ async function findMatchingGame(
 
     // Allow small spelling differences only when HLTB has no conflicting Steam ID.
     const closeMatches = searchResults.data
-        .filter(
-            (item) => (gameDataCache.get(item.game_id)?.profile_steam ?? 0) <= 0
-        )
+        .filter((item) => {
+            const game = gameDataCache.get(item.game_id);
+            const alternateId = game?.profile_steam_alt;
+            return (
+                (game?.profile_steam ?? 0) <= 0 &&
+                !(typeof alternateId === 'number' && alternateId > 0)
+            );
+        })
         .map((item) => ({
             item,
             distance: titleMatchDistance(appName, item.game_name),
