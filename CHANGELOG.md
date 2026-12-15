@@ -1,5 +1,36 @@
 # Changelog
 
+## [2.1.0] - 2026-12-15
+
+### 🚀 Features
+
+- Update details button style (#75) by @felixhirschfeld
+- *(i18n)* Sync and fix French translations (#78) by @foXaCe
+- Clean style blur bg option and fixes (#82) by @felixhirschfeld
+- Show hltb stats on steam store pages (#80) by @KennethThomson
+- Add position controls and native styling for the Steam Store box (#88) by @felixhirschfeld
+- Add inline placement for stats on the steam store (#95) by @felixhirschfeld
+- Cache refresh by release age and completeness (#99) by @felixhirschfeld
+
+### 🐛 Bug Fixes
+
+- Reject unrelated game matches (#90) by @felixhirschfeld
+- Restore Details button styling and Store stats on Steam beta (#91) by @felixhirschfeld
+- Remove steam store width restriction (#92) by @felixhirschfeld
+- Match games by alternate Steam app ID (#97) by @felixhirschfeld
+- Use Deckys default user agent for requests (#98) by @felixhirschfeld
+- Match Bioshock Legacy Editions and GTA V Legacy again (#100) by @felixhirschfeld
+- Retry game names without release to improve matching (#101) by @felixhirschfeld
+- Restore HLTB stats for Broken Sword 3 (#102) by @felixhirschfeld
+
+### 🚜 Refactor
+
+- Replace findModuleChild with findModuleByExport (#85) by @ricewind012
+
+### 💼 Other
+
+- Quick access menu (#96) by @felixhirschfeld
+
 ## [2.0.12] - 2026-10-04
 
 ### 🚀 Features
