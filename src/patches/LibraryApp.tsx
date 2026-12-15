@@ -7,7 +7,7 @@ import {
 import { routerHook } from '@decky/api';
 import { ReactElement } from 'react';
 import { GameStats } from '../components/GameStats/GameStats';
-import { isSteamGameType, normalize } from '../utils';
+import { isSteamGameType } from '../utils';
 
 // I hate this method
 export const patchAppPage = () => {
@@ -36,7 +36,7 @@ export const patchAppPage = () => {
                         }
 
                         const overview = children.props.overview;
-                        game = normalize(overview.display_name);
+                        game = overview.display_name;
                         appId = overview.appid;
                         isSteamGame = isSteamGameType(overview.app_type);
 
