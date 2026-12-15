@@ -14,6 +14,14 @@ import {
 
 const DEFAULT_SEARCH_URL = '/api/search/site';
 
+// Steam app ID to HLTB game ID for renamed titles HLTB search still misses
+const renamedGameFallbacks = new Map<number, number>([
+    [409710, 1065], // BioShock: Legacy Edition
+    [409720, 1066], // BioShock 2: Legacy Edition
+    [8870, 1068], // BioShock Infinite: Legacy Edition
+    [271590, 4064], // Grand Theft Auto V Legacy
+]);
+
 interface SearchAuth {
     token: string;
     hpKey?: string;
@@ -750,10 +758,24 @@ async function fetchMostCompatibleGameData(
     if (match !== undefined || appId === undefined) return match ?? null;
 
     const englishName = (await fetchSteamAppDetails(appId))?.name;
-    if (!englishName || englishName === name) return null;
-    const englishResults = await fetchSearchResults(englishName);
-    return englishResults
-        ? (await findMatchingGame(englishResults, englishName, appId)) ?? null
+    if (englishName && englishName !== name) {
+        const englishResults = await fetchSearchResults(englishName);
+        if (!englishResults) return null;
+        const englishMatch = await findMatchingGame(
+            englishResults,
+            englishName,
+            appId
+        );
+        if (englishMatch !== undefined) return englishMatch;
+    }
+
+    const fallbackId = renamedGameFallbacks.get(appId);
+    if (fallbackId === undefined) return null;
+
+    const fallback = await fetchGameData(fallbackId);
+    return fallback?.profile_steam === appId ||
+        fallback?.profile_steam_alt === appId
+        ? fallback
         : null;
 }
 
