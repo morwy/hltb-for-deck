@@ -20,6 +20,7 @@ const renamedGameFallbacks = new Map<number, number>([
     [409720, 1066], // BioShock 2: Legacy Edition
     [8870, 1068], // BioShock Infinite: Legacy Edition
     [271590, 4064], // Grand Theft Auto V Legacy
+    [33610, 1339], // Broken Sword 3 - the Sleeping Dragon (2003)
 ]);
 
 interface SearchAuth {
