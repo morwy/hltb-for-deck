@@ -26,12 +26,7 @@ import {
 import { fetchSteamAppDetails } from '../hooks/HltbApi';
 import { getHltbStats } from '../hooks/useHltb';
 import { translate } from '../hooks/useLocalization';
-import {
-    hasAnyStat,
-    isSteamGameType,
-    normalize,
-    parseStoreAppId,
-} from '../utils';
+import { hasAnyStat, isSteamGameType, parseStoreAppId } from '../utils';
 import {
     showStoreBox,
     removeStoreBox,
@@ -125,7 +120,7 @@ async function resolveStoreGame(appId: number): Promise<StoreGame | null> {
     const overview = window.appStore?.GetAppOverviewByAppID(appId);
     if (overview?.display_name) {
         const game = isSteamGameType(overview.app_type)
-            ? { name: normalize(overview.display_name) }
+            ? { name: overview.display_name }
             : null;
         storeGames.set(appId, game);
         return game;
@@ -138,7 +133,7 @@ async function resolveStoreGame(appId: number): Promise<StoreGame | null> {
     }
 
     const game = STORE_GAME_TYPES.has(details.type)
-        ? { name: details.name }
+        ? { name: details.rawName }
         : null;
     storeGames.set(appId, game);
     return game;
